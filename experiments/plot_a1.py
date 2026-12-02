@@ -20,7 +20,8 @@ LABELS = {
     "reversals": "velocity reversals [#]",
     "mean_jerk": "mean jerk [m/s³]",
     "gripper_toggles": "gripper toggles [#]",
-    "score": "heuristic score (higher = worse)",
+    "score": "score, 4 features (higher = worse)",
+    "score_all7": "score, all 7 features",
     "learned_score": "learned score, held-out operator",
 }
 
@@ -36,15 +37,16 @@ def main() -> None:
     res = json.loads(args.json.read_text())
     items = res["per_item"]
     m = res["metrics"]
-    panels = list(res["config"]["features"]) + ["score", "learned_score"]
+    panels = list(res["config"]["features"]) + ["score_all7", "score", "learned_score"]
     rho = {k: v["rho"] for k, v in m["per_feature_spearman_vs_tier"].items()}
     rho["score"] = m["spearman_score_vs_tier"]["rho"]
+    rho["score_all7"] = m["spearman_score_all7_vs_tier"]["rho"]
     rho["learned_score"] = m["spearman_learned_vs_tier"]["rho"]
 
     rng = np.random.default_rng(0)
-    ncol = 3
+    ncol = 5
     nrow = int(np.ceil(len(panels) / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(3.4 * ncol, 2.7 * nrow))
+    fig, axes = plt.subplots(nrow, ncol, figsize=(3.0 * ncol, 2.8 * nrow))
     for ax, key in zip(axes.flat, panels):
         data = [np.array([it[key] for it in items if it["tier"] == t]) for t in TIERS]
         for i, (d, c) in enumerate(zip(data, COLORS)):
