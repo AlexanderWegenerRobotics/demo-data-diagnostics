@@ -75,7 +75,7 @@ def make_attempt(tmp: Path, grid_meta: bool):
              "2": {"cell": 4, "repeat": 1, "probe": "object_3", "probe_color": "blue",
                    "pose": {"x": 0.55, "y": -0.2, "yaw": 0.0}, "in_spawn_support": True}}
     (att / "plan.json").write_text(json.dumps({"started_ns": 0, "items": items}))
-    (att / "served.csv").write_text("wall_time,seed,grid_index,repeat_index,objects\n1,11,0,0,[]\n2,22,1,0,[]\n3,33,2,0,[]\n")
+    (att / "served.csv").write_text("wall_time;seed;grid_index;repeat_index;objects\n1;11;0;0;[]\n2;22;1;0;\"[[\"\"object_1\"\", 0.5]]\"\n3;33;2;0;[]\n")
     trials = [{"trial": 1, "label": "eval:b2_x:01", "end_reason": "all_in_bins", "start_ns": T0, "end_ns": T0 + int(19e9),
                "duration_s": 19.0, "reset_ok": True},
               {"trial": 2, "label": "eval:b2_x:02", "end_reason": "fault", "start_ns": T0, "end_ns": T0 + int(19e9),

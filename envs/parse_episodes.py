@@ -98,7 +98,7 @@ def read_served(path: Path) -> dict:
     if not path.exists():
         return {}
     with open(path, newline="") as f:
-        return {r["seed"]: int(r["grid_index"]) for r in csv.DictReader(f)}
+        return {r["seed"]: int(r["grid_index"]) for r in csv.DictReader(f, delimiter=";")}
 
 
 def _grid_idx(t: np.ndarray, grid: np.ndarray) -> np.ndarray:
@@ -325,8 +325,9 @@ def summarize(records: list[dict]) -> dict:
 
 def git_sha(repo: Path) -> str:
     try:
-        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=repo,
+        git = ["git", "-c", "core.autocrlf=true"]
+        sha = subprocess.run(git + ["rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(git + ["status", "--porcelain", "--untracked-files=no"], cwd=repo,
                                capture_output=True, text=True).stdout.strip()
         return sha + ("-dirty" if dirty else "") if sha else "unknown"
     except OSError:

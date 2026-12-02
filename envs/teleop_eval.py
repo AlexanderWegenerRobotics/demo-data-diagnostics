@@ -171,7 +171,7 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
     t_start = time.monotonic()
     try:
         server = subprocess.Popen(
-            [args.sim_python, str(sim_root / "scripts" / "episode_config_server.py"), "--sim-config", str(sim_cfg),
+            [args.sim_python, "-u", str(sim_root / "scripts" / "episode_config_server.py"), "--sim-config", str(sim_cfg),
              "--spawn-mode", "grid", "--grid-file", str(attempt / "grid.yaml"), "--no-loop",
              "--served-log", str(attempt / "served.csv"), "--lighting-seed", str(args.lighting_seed)],
             cwd=sim_root / "scripts", stdout=logs["server"], stderr=subprocess.STDOUT)
@@ -185,7 +185,7 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
         if avatar.poll() is not None:
             info["stop_reason"] = f"avatar exited ({avatar.returncode}), see avatar.log"
             return info
-        cmd = [args.orch_python, "run.py", args.orch_config, "--trials", str(len(todo)),
+        cmd = [args.orch_python, "-u", "run.py", args.orch_config, "--trials", str(len(todo)),
                "--timeout", str(args.time_limit), "--name", args.name, "--out", str((attempt / "orch").resolve()),
                "--checkpoint", str(Path(args.checkpoint).resolve()), "--end-on-fault"]
         if not args.no_early_stop:
@@ -230,7 +230,21 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
             f.close()
         info["wall_s"] = round(time.monotonic() - t_start, 1)
         info["trials_finished"] = max(0, manifest_trials(attempt))
+        (attempt / "info.json").write_text(json.dumps(info, indent=1))
     return info
+
+
+def score_attempt(attempt: Path, sim_logs: Path) -> list[dict]:
+    if not (attempt / "plan.json").exists():
+        return []
+    try:
+        new, warns = parse_attempt(attempt, sim_logs)
+    except Exception as e:
+        print(f"[b2] {attempt.name}: scoring failed ({e!r}); the run is kept, rescore with --parse-only", file=sys.stderr)
+        return []
+    for w in warns:
+        print("[b2]", w)
+    return new
 
 
 def base_config(args, grid_path: Path, cells: list[int]) -> dict:
@@ -282,6 +296,8 @@ def main(argv=None) -> int:
     ap.add_argument("--flush-wait", type=float, default=3.0)
     ap.add_argument("--max-failed-attempts", type=int, default=3)
     ap.add_argument("--plan-only", action="store_true", help="print what would run and exit")
+    ap.add_argument("--parse-only", action="store_true",
+                    help="rescore every attempt folder under --run-dir into --out without running anything")
     args = ap.parse_args(argv)
 
     out = Path(args.out)
@@ -309,6 +325,20 @@ def main(argv=None) -> int:
                   f"at ({it['pose']['x']:.3f}, {it['pose']['y']:.3f})")
         return 0
     run_dir = Path(args.run_dir or HERE / "runs" / args.name)
+    if args.parse_only:
+        config = base_config(args, grid_path, cells)
+        records = []
+        for attempt in sorted(run_dir.glob("attempt_*")):
+            info_path = attempt / "info.json"
+            info = json.loads(info_path.read_text()) if info_path.exists() else {"attempt": attempt.name}
+            new = score_attempt(attempt, sim_root / "logs")
+            info["scored"] = len(new)
+            config["attempts"].append(info)
+            records = merge(records, new)
+        doc = write_results(out, records, config, "", args.name)
+        m = doc["metrics"]
+        print(f"[b2] parse-only: {m['n_episodes']} episodes, success {m['success']['k']}/{m['success']['n']} -> {out}")
+        return 0
     failed = 0
     while todo:
         k = 1 + len(list(run_dir.glob("attempt_*"))) if run_dir.exists() else 1
@@ -320,9 +350,7 @@ def main(argv=None) -> int:
         except KeyboardInterrupt:
             interrupted = True
             info = {"attempt": attempt.name, "stop_reason": "interrupted"}
-        new, warns = parse_attempt(attempt, sim_root / "logs") if (attempt / "plan.json").exists() else ([], [])
-        for w in warns:
-            print("[b2]", w)
+        new = score_attempt(attempt, sim_root / "logs")
         info["scored"] = len(new)
         config["attempts"].append(info)
         records = merge(records, new)
