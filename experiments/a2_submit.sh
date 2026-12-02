@@ -16,7 +16,7 @@
 #   qstat -u $USER ; tail -f $A2_ROOT/sge_logs/a2_square.o<jobid>.<taskid>
 #
 #$ -N a2_square
-#$ -l h_rt=24:00:00
+#$ -l h_rt=12:00:00
 #$ -pe omp 4
 #$ -l gpus=1
 #$ -l gpu_c=7.5
