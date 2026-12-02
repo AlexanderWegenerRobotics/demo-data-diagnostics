@@ -1,0 +1,17 @@
+task: sorting
+source: teleop-simulator/config/tasks/sorting.yaml
+spawn:
+  x_range:
+  - 0.45
+  - 0.78
+  y_range:
+  - -0.3
+  - 0.3
+  yaw_range:
+  - 0.0
+  - 6.2832
+  scale_range:
+  - 0.9
+  - 1.1
+  z: 0.725
+perturbations: []
