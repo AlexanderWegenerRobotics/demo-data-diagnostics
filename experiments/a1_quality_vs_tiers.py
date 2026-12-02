@@ -48,6 +48,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "results" / "a1_quality_vs_tiers.json")
     ap.add_argument("--dataset-name", default=None)
     ap.add_argument("--C", type=float, default=1.0)
+    ap.add_argument("--experiment", default="a1_quality_vs_tiers")
     args = ap.parse_args()
 
     params = QualityParams()
@@ -80,7 +81,7 @@ def main() -> None:
     }
 
     result = {
-        "experiment": "a1_quality_vs_tiers",
+        "experiment": args.experiment,
         "date": _dt.date.today().isoformat(),
         "git": git_sha(),
         "config": {
