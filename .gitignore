@@ -1,6 +1,3 @@
-# project planning (private, managed in the planning chat)
-planning/
-
 # python
 __pycache__/
 *.py[cod]
