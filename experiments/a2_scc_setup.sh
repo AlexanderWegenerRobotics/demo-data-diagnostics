@@ -8,15 +8,19 @@
 #   bash experiments/a2_scc_setup.sh
 #
 # Env lands in $A2_ROOT/env, robomimic in $A2_ROOT/robomimic, data in $A2_ROOT/data/square/mh/low_dim_v15.hdf5,
-# configs + runs.txt in $A2_ROOT. Re-running is safe (masks are overwritten, env reused).
+# configs + runs.txt in $A2_ROOT. Conda package cache and pip cache also go to $A2_ROOT (home quota is 10 GB).
+# Re-running is safe (masks are overwritten, a complete env is reused, a broken one is recreated).
 set -euo pipefail
 
 : "${A2_ROOT:?set A2_ROOT, e.g. /projectnb/<project>/$USER/ddd_a2}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-mkdir -p "$A2_ROOT"
+mkdir -p "$A2_ROOT/conda_pkgs" "$A2_ROOT/pip_cache"
+export CONDA_PKGS_DIRS="$A2_ROOT/conda_pkgs"
+export PIP_CACHE_DIR="$A2_ROOT/pip_cache"
 
 module load miniconda
-if [ ! -d "$A2_ROOT/env" ]; then
+if [ ! -x "$A2_ROOT/env/bin/python" ]; then
+    rm -rf "$A2_ROOT/env"
     conda create -y -p "$A2_ROOT/env" python=3.10
 fi
 conda activate "$A2_ROOT/env"
