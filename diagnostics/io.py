@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import pickle
 import re
 from pathlib import Path
 from typing import Any, Iterator
@@ -247,18 +248,37 @@ def load_teleop_episode(ep_dir: str | Path, arms: tuple[str, ...] = ("arm_left",
                  "outcome": success, "seed": attrs.get("seed"), "mode": attrs.get("mode"),
                  "intervention": intervention, "t_start_offset_s": float((t_ns[0] - s_t[0]) * 1e-9)},
         "arms": arm_data,
-        "objects": {"names": names, "pos": obj_pos, "quat": obj_quat},
+        "objects": {"names": names, "pos": obj_pos, "quat": obj_quat,
+                    "scene_t_ns": s_t, "scene_pos": s_pos, "scene_quat": s_quat},
+        "t_ns": t_ns,
     }
 
 
+def load_teleop_cached(ep_dir: str | Path, cache_dir: str | Path | None = None, **kwargs) -> dict:
+    """load_teleop_episode with an optional pickle cache keyed by folder name and loader kwargs."""
+    if cache_dir is None:
+        return load_teleop_episode(ep_dir, **kwargs)
+    ep_dir = Path(ep_dir)
+    key = "_".join(f"{k}-{v}" for k, v in sorted(kwargs.items())).replace("/", "").replace(" ", "")
+    path = Path(cache_dir) / f"{ep_dir.name}{'_' + key if key else ''}.pkl"
+    if path.exists():
+        with open(path, "rb") as fh:
+            return pickle.load(fh)
+    ep = load_teleop_episode(ep_dir, **kwargs)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as fh:
+        pickle.dump(ep, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    return ep
+
+
 def load_teleop_dir(root: str | Path, split: str | Path | None = None, include_outcomes: tuple[str, ...] | None = None,
-                    episode_file: str = "episode_policy.hdf5", **kwargs) -> list[dict]:
+                    episode_file: str = "episode_policy.hdf5", cache_dir: str | Path | None = None, **kwargs) -> list[dict]:
     """All episode folders under root (or those listed in a split file), optionally filtered by outcome."""
     root = Path(root)
     ids = read_split(split) if split else sorted(d.name for d in root.iterdir() if (d / episode_file).exists())
     episodes = []
     for eid in ids:
-        ep = load_teleop_episode(root / eid, episode_file=episode_file, **kwargs)
+        ep = load_teleop_cached(root / eid, cache_dir, episode_file=episode_file, **kwargs)
         if include_outcomes is None or ep["meta"]["outcome"] in include_outcomes:
             episodes.append(ep)
     if not episodes:
