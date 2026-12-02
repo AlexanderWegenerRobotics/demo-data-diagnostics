@@ -4,7 +4,7 @@
 # Prerequisite: bash experiments/a2_scc_setup.sh (creates $A2_ROOT/env, data, masks, configs, runs.txt).
 #
 # Smoke test first (interactive GPU node, ~2 min, writes to /tmp):
-#   qrsh -P $A2_PROJECT -l gpus=1 -l gpu_c=6.0 -pe omp 4 -l h_rt=01:00:00
+#   qrsh -P $A2_PROJECT -l gpus=1 -l gpu_c=7.5 -pe omp 4 -l h_rt=01:00:00
 #   module load miniconda && conda activate $A2_ROOT/env
 #   python -m robomimic.scripts.train --config $A2_ROOT/configs/a2_square_all_seed0.json --debug
 #
@@ -19,7 +19,7 @@
 #$ -l h_rt=24:00:00
 #$ -pe omp 4
 #$ -l gpus=1
-#$ -l gpu_c=6.0
+#$ -l gpu_c=7.5
 #$ -j y
 set -euo pipefail
 
