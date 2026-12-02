@@ -30,7 +30,7 @@ if [ ! -d "$A2_ROOT/robomimic" ]; then
 fi
 pip install -q torch torchvision
 pip install -q -e "$A2_ROOT/robomimic"
-pip install -q "robosuite==1.5.1"
+pip install -q "robosuite==1.5.1" "mujoco==3.2.6"
 pip install -q -e "$REPO"
 
 HDF5="$A2_ROOT/data/square/mh/low_dim_v15.hdf5"
