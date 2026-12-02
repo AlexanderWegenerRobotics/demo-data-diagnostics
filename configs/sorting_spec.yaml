@@ -14,4 +14,17 @@ spawn:
   - 0.9
   - 1.1
   z: 0.725
+  exclusions:
+  - name: bin_1
+    center:
+    - 0.86
+    - 0.1
+    radius: 0.2
+  - name: bin_2
+    center:
+    - 0.86
+    - -0.1
+    radius: 0.2
+diagnostics:
+  yaw_symmetry: 4
 perturbations: []

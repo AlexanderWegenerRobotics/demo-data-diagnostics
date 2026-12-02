@@ -1,42 +1,14 @@
 """Loaders that turn source datasets into the common episode dict (see planning/03_conventions.md)."""
 from __future__ import annotations
 
+import csv
 import json
 import re
-from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Iterator
 
 import h5py
 import numpy as np
-import yaml
-
-
-@dataclass
-class TeleopKeys:
-    """HDF5 key candidates for teleop episodes; the first key present in a file is used."""
-
-    proprio: list[str] = field(default_factory=lambda: ["observations/proprio", "obs/proprio", "proprio", "observations/qpos"])
-    action: list[str] = field(default_factory=lambda: ["action", "actions"])
-    object_pose: list[str] = field(default_factory=lambda: ["observations/object_poses", "observations/object_pose", "obs/object_poses", "object_poses", "object_pose", "scene/object_poses"])
-    timestamp: list[str] = field(default_factory=lambda: ["timestamp", "timestamps", "observations/timestamp"])
-    object_index: int = 0
-    object_name: str | None = None
-    quat_order: str = "wxyz"
-    rot6d_layout: str = "columns"
-    gripper_index: int = 9
-    default_dt: float | None = None
-
-    @classmethod
-    def from_yaml(cls, path: str | Path | None) -> "TeleopKeys":
-        if path is None:
-            return cls()
-        raw = yaml.safe_load(Path(path).read_text()) or {}
-        names = {f.name for f in fields(cls)}
-        unknown = set(raw) - names
-        if unknown:
-            raise ValueError(f"unknown key-map fields: {sorted(unknown)}")
-        return cls(**raw)
 
 
 def rot6d_to_matrix(r6: np.ndarray, layout: str = "columns") -> np.ndarray:
@@ -89,145 +61,6 @@ def matrix_to_quat(R: np.ndarray) -> np.ndarray:
 
 def yaw_from_matrix(R: np.ndarray) -> np.ndarray:
     return np.arctan2(R[..., 1, 0], R[..., 0, 0])
-
-
-def _first(group: h5py.Group, candidates: list[str]) -> np.ndarray | None:
-    for key in candidates:
-        if key in group and isinstance(group[key], h5py.Dataset):
-            return np.asarray(group[key][()])
-    return None
-
-
-def _has_episode(group: h5py.Group, keys: TeleopKeys) -> bool:
-    return any(k in group and isinstance(group[k], h5py.Dataset) for k in keys.proprio)
-
-
-def _decode_attr(value: Any) -> Any:
-    if isinstance(value, bytes):
-        value = value.decode()
-    if isinstance(value, str):
-        try:
-            return json.loads(value)
-        except json.JSONDecodeError:
-            return value
-    return value
-
-
-def _load_meta(path: Path, group: h5py.Group) -> dict:
-    meta: dict = {}
-    for src in (group.file.attrs, group.attrs):
-        for k, v in src.items():
-            meta[k] = _decode_attr(v)
-    for name in (f"{path.stem}.json", f"{path.stem}_meta.json", "meta.json", "episode_meta.json"):
-        sidecar = path.parent / name
-        if sidecar.exists():
-            meta.update(json.loads(sidecar.read_text()))
-            break
-    return meta
-
-
-def _find_objects(meta: Any) -> list | None:
-    if isinstance(meta, dict):
-        for key in ("objects", "spawn", "episode_config"):
-            if key in meta:
-                found = _find_objects(meta[key]) if key != "objects" else meta[key]
-                if isinstance(found, list) and found:
-                    return found
-        for v in meta.values():
-            found = _find_objects(v)
-            if found:
-                return found
-    return None
-
-
-def _spawn_from_meta(meta: dict, keys: TeleopKeys) -> dict | None:
-    objects = _find_objects(meta)
-    if not objects:
-        return None
-    entry = None
-    if keys.object_name is not None:
-        entry = next((o for o in objects if isinstance(o, dict) and keys.object_name in (o.get("object"), o.get("name"))), None)
-    if entry is None and keys.object_index < len(objects):
-        entry = objects[keys.object_index]
-    if not isinstance(entry, dict):
-        return None
-    pos = entry.get("position") or entry.get("pos")
-    if pos is None or len(pos) < 2:
-        return None
-    yaw = entry.get("yaw")
-    if yaw is None and entry.get("quat") is not None:
-        yaw = float(yaw_from_matrix(quat_to_matrix(np.asarray(entry["quat"]), keys.quat_order)))
-    if yaw is None:
-        return None
-    return {"x": float(pos[0]), "y": float(pos[1]), "z": float(pos[2]) if len(pos) > 2 else None,
-            "yaw": float(yaw), "scale": entry.get("scale"), "source": "meta"}
-
-
-def _episode_from_group(path: Path, group: h5py.Group, episode_id: str, keys: TeleopKeys) -> dict:
-    proprio = _first(group, keys.proprio).astype(float)
-    act = _first(group, keys.action)
-    obj = _first(group, keys.object_pose)
-    if obj is None:
-        raise KeyError(f"{path}:{group.name}: no object pose among {keys.object_pose}")
-    obj = obj.astype(float)
-    if obj.ndim == 3:
-        obj = obj[:, keys.object_index]
-    elif obj.ndim == 2 and obj.shape[1] > 7 and obj.shape[1] % 7 == 0:
-        obj = obj[:, 7 * keys.object_index: 7 * keys.object_index + 7]
-    ee_pos = proprio[:, 0:3]
-    R_ee = rot6d_to_matrix(proprio[:, 3:9], keys.rot6d_layout)
-    gripper = proprio[:, keys.gripper_index: keys.gripper_index + 1]
-    obj_pos, obj_quat = obj[:, 0:3], obj[:, 3:7]
-    if keys.quat_order == "xyzw":
-        obj_quat = obj_quat[:, [3, 0, 1, 2]]
-    ts = _first(group, keys.timestamp)
-    if ts is not None and len(ts) > 1:
-        dt = float(np.median(np.diff(ts.astype(float))))
-    else:
-        dt = _decode_attr(group.attrs.get("dt", group.file.attrs.get("dt", keys.default_dt)))
-        if dt is None and "fps" in group.file.attrs:
-            dt = 1.0 / float(group.file.attrs["fps"])
-    raw_meta = _load_meta(path, group)
-    spawn = _spawn_from_meta(raw_meta, keys)
-    if spawn is None:
-        R0 = quat_to_matrix(obj_quat[0])
-        spawn = {"x": float(obj_pos[0, 0]), "y": float(obj_pos[0, 1]), "z": float(obj_pos[0, 2]),
-                 "yaw": float(yaw_from_matrix(R0)), "scale": None, "source": "t0"}
-    success = raw_meta.get("success")
-    return {
-        "episode_id": episode_id,
-        "obs": np.concatenate([proprio, obj], axis=1),
-        "act": None if act is None else act.astype(float),
-        "ee_pos": ee_pos,
-        "ee_quat": matrix_to_quat(R_ee),
-        "gripper": gripper,
-        "obj_pos": obj_pos,
-        "obj_quat": obj_quat,
-        "dt": None if dt is None else float(dt),
-        "meta": {"operator": raw_meta.get("operator"), "tier": None, "spawn": spawn,
-                 "success": None if success is None else bool(success)},
-    }
-
-
-def load_teleop_hdf5(root: str | Path, keys: TeleopKeys | None = None) -> list[dict]:
-    """Load every teleop episode under `root` (one episode per file, or several groups per file)."""
-    keys = keys or TeleopKeys()
-    root = Path(root)
-    files = sorted([root] if root.is_file() else [*root.rglob("*.hdf5"), *root.rglob("*.h5")])
-    episodes: list[dict] = []
-    for path in files:
-        with h5py.File(path, "r") as f:
-            if _has_episode(f, keys):
-                episodes.append(_episode_from_group(path, f, str(path.relative_to(root.parent if root.is_file() else root).with_suffix("")), keys))
-                continue
-            parent = f["data"] if "data" in f else f
-            for name in sorted(parent.keys(), key=lambda s: (len(s), s)):
-                g = parent[name]
-                if isinstance(g, h5py.Group) and _has_episode(g, keys):
-                    episodes.append(_episode_from_group(path, g, f"{path.stem}/{name}", keys))
-    if not episodes:
-        raise FileNotFoundError(f"no teleop episodes found under {root} with proprio keys {keys.proprio}")
-    return episodes
 
 
 ROBOMIMIC_OBS_KEYS = ("robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos", "object")
@@ -313,3 +146,121 @@ def iter_robomimic(path: str | Path, obs_keys: tuple[str, ...] = ROBOMIMIC_OBS_K
                     "success": None,
                 },
             }
+
+
+AUTHORITY_HUMAN = 1
+INTERVENTION_AUTHORITY = (0, 1, 2)
+
+
+def flat16_to_matrix(flat: np.ndarray) -> np.ndarray:
+    """Column-major flat 4x4 poses [..., 16] to rotation [..., 3, 3] and position [..., 3]."""
+    M = np.asarray(flat, float).reshape(flat.shape[:-1] + (4, 4))
+    M = np.swapaxes(M, -1, -2)
+    return M[..., :3, :3], M[..., :3, 3]
+
+
+def _attr(v: Any) -> Any:
+    if isinstance(v, bytes):
+        v = v.decode()
+    if isinstance(v, np.generic):
+        v = v.item()
+    return v
+
+
+def read_split(path: str | Path) -> list[str]:
+    return [ln.strip() for ln in Path(path).read_text().splitlines() if ln.strip()]
+
+
+def _read_scene(path: Path) -> tuple[np.ndarray, list[dict], np.ndarray, np.ndarray, list[str]]:
+    """scene.csv -> wall clock [N], first row, object positions [N, n, 3], wxyz quats [N, n, 4], object names."""
+    with open(path, newline="") as fh:
+        rows = list(csv.DictReader(fh, delimiter=";"))
+    if not rows:
+        raise ValueError(f"{path}: empty scene log")
+    n = int(rows[0].get("n_objects") or sum(1 for k in rows[0] if k.endswith("_spawn_yaw")))
+    names = [rows[0][f"obj{i}_name"] for i in range(n)]
+    t = np.array([int(r["wall_clock_ns"]) for r in rows], dtype=np.int64)
+    pos = np.array([[[float(r[f"obj{i}_{c}"]) for c in "xyz"] for i in range(n)] for r in rows])
+    quat = np.array([[[float(r[f"obj{i}_q{c}"]) for c in "wxyz"] for i in range(n)] for r in rows])
+    return t, rows, pos, quat, names
+
+
+def _nearest(src_t: np.ndarray, query_t: np.ndarray) -> np.ndarray:
+    idx = np.clip(np.searchsorted(src_t, query_t), 1, len(src_t) - 1)
+    left = src_t[idx - 1]
+    return np.where(np.abs(query_t - left) <= np.abs(src_t[idx] - query_t), idx - 1, idx)
+
+
+def load_teleop_episode(ep_dir: str | Path, arms: tuple[str, ...] = ("arm_left", "arm_right"),
+                        primary_arm: str = "arm_right", episode_file: str = "episode_policy.hdf5",
+                        engaged_state: int = 4) -> dict:
+    """One avatar episode folder (episode_policy.hdf5 + scene.csv) -> common episode dict.
+
+    Bimanual, multi-object extras live under "arms" and "objects"; the common single-arm,
+    single-object fields hold the primary arm and object 0.
+    """
+    ep_dir = Path(ep_dir)
+    with h5py.File(ep_dir / episode_file, "r") as f:
+        attrs = {k: _attr(v) for k, v in f.attrs.items()}
+        t_ns = f["observations/timestamp_ns"][()].astype(np.int64)
+        arm_data, obs_parts, act_parts = {}, [], []
+        intervention = False
+        for arm in arms:
+            g = f[f"observations/{arm}"]
+            R, p = flat16_to_matrix(g["O_T_EE_world"][()])
+            grip = g["gripper_width"][()].astype(float)[:, None]
+            state = g["state"][()]
+            auth = g["authority"][()] if "authority" in g else None
+            if auth is not None and np.isin(auth, INTERVENTION_AUTHORITY).any():
+                intervention = True
+            arm_data[arm] = {"ee_pos": p, "ee_quat": matrix_to_quat(R), "gripper": grip,
+                             "engaged": state == engaged_state, "authority": auth}
+            obs_parts += [p, R[..., :, 0], R[..., :, 1], grip]
+            a = f[f"actions/{arm}"]
+            Ra, pa = flat16_to_matrix(a["O_T_EE_cmd_world"][()])
+            act_parts += [pa, Ra[..., :, 0], Ra[..., :, 1], a["gripper_cmd"][()].astype(float)[:, None]]
+    for arm in arms:
+        d = arm_data[arm]
+        d["train_mask"] = d["engaged"] & (d["authority"] == AUTHORITY_HUMAN) if intervention else d["engaged"]
+    s_t, s_rows, s_pos, s_quat, names = _read_scene(ep_dir / "scene.csv")
+    idx = _nearest(s_t, t_ns)
+    obj_pos, obj_quat = s_pos[idx], s_quat[idx]
+    first = s_rows[0]
+    seed_ok = str(first.get("seed")) == str(attrs.get("seed"))
+    spawn = {"objects": [{"name": nm, "color": first.get(f"obj{i}_color"),
+                          "x": float(first[f"obj{i}_x"]), "y": float(first[f"obj{i}_y"]), "z": float(first[f"obj{i}_z"]),
+                          "yaw": float(first[f"obj{i}_spawn_yaw"]), "scale": float(first[f"obj{i}_scale"])}
+                         for i, nm in enumerate(names)],
+             "source": "scene.csv first row" if seed_ok else "scene.csv first row (seed mismatch)"}
+    rate = attrs.get("rate_hz")
+    dt = 1.0 / float(rate) if rate else float(np.median(np.diff(t_ns)) * 1e-9)
+    prim = arm_data[primary_arm]
+    success = attrs.get("success")
+    return {
+        "episode_id": str(attrs.get("episode_id", ep_dir.name)),
+        "obs": np.concatenate(obs_parts + [obj_pos.reshape(len(t_ns), -1), obj_quat.reshape(len(t_ns), -1)], axis=1),
+        "act": np.concatenate(act_parts, axis=1),
+        "ee_pos": prim["ee_pos"], "ee_quat": prim["ee_quat"], "gripper": prim["gripper"],
+        "obj_pos": obj_pos[:, 0], "obj_quat": obj_quat[:, 0],
+        "dt": dt,
+        "meta": {"operator": None, "tier": None, "spawn": spawn, "success": success == "success",
+                 "outcome": success, "seed": attrs.get("seed"), "mode": attrs.get("mode"),
+                 "intervention": intervention, "t_start_offset_s": float((t_ns[0] - s_t[0]) * 1e-9)},
+        "arms": arm_data,
+        "objects": {"names": names, "pos": obj_pos, "quat": obj_quat},
+    }
+
+
+def load_teleop_dir(root: str | Path, split: str | Path | None = None, include_outcomes: tuple[str, ...] | None = None,
+                    episode_file: str = "episode_policy.hdf5", **kwargs) -> list[dict]:
+    """All episode folders under root (or those listed in a split file), optionally filtered by outcome."""
+    root = Path(root)
+    ids = read_split(split) if split else sorted(d.name for d in root.iterdir() if (d / episode_file).exists())
+    episodes = []
+    for eid in ids:
+        ep = load_teleop_episode(root / eid, episode_file=episode_file, **kwargs)
+        if include_outcomes is None or ep["meta"]["outcome"] in include_outcomes:
+            episodes.append(ep)
+    if not episodes:
+        raise FileNotFoundError(f"no episodes under {root}")
+    return episodes
