@@ -102,7 +102,7 @@ def test_c1_end_to_end(tmp_path):
     assert np.allclose(st[-1, 0, :3], [0, 0, 0.1], atol=1e-6)
     out, grid = tmp_path / "res.json", tmp_path / "grid.yaml"
     r = c1_knn_coverage.main([str(data), str(spec), "--split", str(tmp_path / "train.txt"), "--out", str(out), "--grid", str(grid)])
-    entries = yaml.safe_load(grid.read_text())
+    entries = yaml.safe_load(grid.read_text())["entries"]
     assert len(entries) == 25 and set(entries[0]) == {"object", "position", "yaw", "scale"}
     by_idx = {c["grid_index"]: c for c in r["per_item"]}
     far = {i for i, c in by_idx.items() if c["x"] > 0.66 and not c["excluded"]}

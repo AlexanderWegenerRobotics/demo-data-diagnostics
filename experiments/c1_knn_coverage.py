@@ -55,12 +55,13 @@ def main(argv: list[str] | None = None) -> dict:
     grid_path = Path(a.grid) if a.grid else None
     if grid_path and grid_path.exists():
         entries = yaml.safe_load(grid_path.read_text())
+        entries = entries["entries"] if isinstance(entries, dict) else entries
         grid = np.array([[e["position"][0], e["position"][1], e.get("yaw", 0.0)] for e in entries], float)
     else:
         grid = cov.spec_grid(spec, a.nx, a.ny, 0.0)
         if grid_path:
             grid_path.parent.mkdir(parents=True, exist_ok=True)
-            grid_path.write_text(yaml.safe_dump(cov.grid_entries(spec, grid), sort_keys=False))
+            grid_path.write_text(yaml.safe_dump({"entries": cov.grid_entries(spec, grid)}, sort_keys=False))
 
     spawns, spawn_ep = cov.spawn_points(episodes)
     n_sp = len(spawns)
