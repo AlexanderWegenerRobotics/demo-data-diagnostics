@@ -14,7 +14,7 @@ from sklearn.metrics import roc_auc_score
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from diagnostics.io import load_robomimic
-from diagnostics.quality import FEATURES, QualityParams, feature_matrix, heuristic_score, learned_score_loo
+from diagnostics.quality import FEATURES, SCORE_FEATURES, QualityParams, feature_matrix, heuristic_score, learned_score_loo
 
 TIER_CODE = {"better": 0, "okay": 1, "worse": 2}
 
@@ -63,6 +63,7 @@ def main() -> None:
     ops = np.array([ep["meta"]["operator"] or ep["meta"]["tier"] for ep in episodes])
 
     score = heuristic_score(F)
+    score_all = heuristic_score(F, FEATURES)
     learned, coef = learned_score_loo(F, tier, ops, C=args.C)
 
     per_feature = {k: spearman(F[:, i], tier) for i, k in enumerate(FEATURES)}
@@ -88,7 +89,8 @@ def main() -> None:
             "features": list(FEATURES),
             "params": params.to_dict(),
             "tier_code": TIER_CODE,
-            "heuristic": "mean z-score of log1p(feature), higher = worse",
+            "score_features": list(SCORE_FEATURES),
+            "heuristic": "mean z-score of log1p(score_features), higher = worse; score_all7 uses all features",
             "learned": f"multinomial logistic regression on standardized log1p features, C={args.C}, leave-one-operator-out, score = expected tier",
             "dt": episodes[0]["dt"],
         },
@@ -97,8 +99,9 @@ def main() -> None:
             "n_episodes_with_tier": len(episodes),
             "episodes_with_nan": nan_eps,
             "spearman_score_vs_tier": spearman(score, tier),
+            "spearman_score_all7_vs_tier": spearman(score_all, tier),
             "spearman_learned_vs_tier": spearman(learned, tier),
-            "auc_better_vs_worse": {"heuristic": auc_better_vs_worse(score, tier), "learned": auc_better_vs_worse(learned, tier)},
+            "auc_better_vs_worse": {"heuristic": auc_better_vs_worse(score, tier), "heuristic_all7": auc_better_vs_worse(score_all, tier), "learned": auc_better_vs_worse(learned, tier)},
             "per_feature_spearman_vs_tier": per_feature,
             "tercile_table_heuristic": {"columns": ["best third", "middle third", "worst third"], "rows": tercile_table(score, tier)},
             "tercile_table_learned": {"columns": ["best third", "middle third", "worst third"], "rows": tercile_table(learned, tier)},
@@ -112,6 +115,7 @@ def main() -> None:
                 "operator": ep["meta"]["operator"],
                 "tier": ep["meta"]["tier"],
                 "score": float(score[i]),
+                "score_all7": float(score_all[i]),
                 "learned_score": float(learned[i]),
                 **{k: float(F[i, j]) for j, k in enumerate(FEATURES)},
             }
@@ -123,6 +127,7 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1))
     m = result["metrics"]
+    print(f"all-7 heuristic rho={m['spearman_score_all7_vs_tier']['rho']:.3f}")
     print(f"n={len(episodes)}  heuristic rho={m['spearman_score_vs_tier']['rho']:.3f} (p={m['spearman_score_vs_tier']['p']:.2g})  "
           f"learned rho={m['spearman_learned_vs_tier']['rho']:.3f} (p={m['spearman_learned_vs_tier']['p']:.2g})")
     print("AUC better-vs-worse:", {k: round(v, 3) for k, v in m["auc_better_vs_worse"].items()})

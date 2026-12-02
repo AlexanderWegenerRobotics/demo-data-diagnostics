@@ -17,6 +17,7 @@ FEATURES = (
     "mean_jerk",
     "gripper_toggles",
 )
+SCORE_FEATURES = ("duration", "path_ratio", "pauses", "reversals")
 
 
 @dataclass
@@ -139,9 +140,9 @@ def _transform(F: np.ndarray) -> np.ndarray:
     return np.log1p(np.clip(F, 0, None))
 
 
-def heuristic_score(F: np.ndarray) -> np.ndarray:
-    """Mean z-score of log1p features; every feature is oriented so that higher = worse."""
-    X = _transform(F)
+def heuristic_score(F: np.ndarray, use: tuple[str, ...] = SCORE_FEATURES) -> np.ndarray:
+    """Mean z-score of log1p features named in `use` (columns of F follow FEATURES); higher = worse."""
+    X = _transform(F[:, [FEATURES.index(k) for k in use]])
     sd = X.std(axis=0)
     sd[sd == 0] = 1.0
     return ((X - X.mean(axis=0)) / sd).mean(axis=1)
