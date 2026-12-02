@@ -16,4 +16,4 @@ dependencies = [
 dev = ["pytest"]
 
 [tool.setuptools]
-packages = ["diagnostics"]
+packages = ["diagnostics", "envs"]
