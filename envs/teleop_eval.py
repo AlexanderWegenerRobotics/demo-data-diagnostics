@@ -9,7 +9,7 @@ invocation resumes. Runs on the Windows machine (simulator, orchestrator, checkp
       --checkpoint ../teleop-policy/checkpoints/act_sorting_relpos_v3/best.pt \\
       --repeats 2 --time-limit 90 --out results/b2_dryrun.json
 
-Per attempt: config server (grid mode, --no-loop) first, then avatar.exe with a generated
+Per attempt: config server (grid mode, looping) first, then avatar.exe with a generated
 config (sorting task, bimanual robot), then run.py in evaluate mode. The avatar's boot consumes
 run grid entry 0 (a warm-up copy of the first entry); trial i runs on run grid entry i.
 Probe colour alternates across repeats: odd repeats swap the probe with the first parcel of the
@@ -197,7 +197,7 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
     try:
         server = subprocess.Popen(
             [args.sim_python, "-u", str(sim_root / "scripts" / "episode_config_server.py"), "--sim-config", str(server_sim_cfg),
-             "--spawn-mode", "grid", "--grid-file", str(attempt / "grid.yaml"), "--no-loop",
+             "--spawn-mode", "grid", "--grid-file", str(attempt / "grid.yaml"),
              "--served-log", str(attempt / "served.csv"), "--lighting-seed", str(args.lighting_seed),
              "--lighting-profile", args.lighting_profile],
             cwd=sim_root / "scripts", stdout=logs["server"], stderr=subprocess.STDOUT)
