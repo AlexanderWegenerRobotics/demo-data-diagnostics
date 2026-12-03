@@ -171,6 +171,9 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
     task = (sim_root / grid["task"]).resolve()
     sim_cfg, top_cfg = write_sim_configs(attempt, sim_root, args.sim_config, args.robot_config,
                                          args.streamer_config, task)
+    avatar_root = Path(args.avatar_root).resolve() if args.avatar_root else sim_root
+    server_sim_cfg = Path(args.server_sim_config).resolve() if args.server_sim_config else sim_cfg
+    avatar_args = [] if args.avatar_own_config else [str(top_cfg)]
     env = dict(os.environ)
     if args.mujoco_bin and Path(args.mujoco_bin).exists():
         env["PATH"] = args.mujoco_bin + os.pathsep + env.get("PATH", "")
@@ -181,15 +184,16 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
     t_start = time.monotonic()
     try:
         server = subprocess.Popen(
-            [args.sim_python, "-u", str(sim_root / "scripts" / "episode_config_server.py"), "--sim-config", str(sim_cfg),
+            [args.sim_python, "-u", str(sim_root / "scripts" / "episode_config_server.py"), "--sim-config", str(server_sim_cfg),
              "--spawn-mode", "grid", "--grid-file", str(attempt / "grid.yaml"), "--no-loop",
-             "--served-log", str(attempt / "served.csv"), "--lighting-seed", str(args.lighting_seed)],
+             "--served-log", str(attempt / "served.csv"), "--lighting-seed", str(args.lighting_seed),
+             "--lighting-profile", args.lighting_profile],
             cwd=sim_root / "scripts", stdout=logs["server"], stderr=subprocess.STDOUT)
         time.sleep(args.server_wait)
         if server.poll() is not None:
             info["stop_reason"] = f"config server exited ({server.returncode}), see server.log"
             return info
-        avatar = subprocess.Popen([str(find_avatar(sim_root)), str(top_cfg)], cwd=sim_root / "build",
+        avatar = subprocess.Popen([str(find_avatar(avatar_root))] + avatar_args, cwd=avatar_root / "build",
                                   stdout=logs["avatar"], stderr=subprocess.STDOUT, env=env)
         time.sleep(args.avatar_wait)
         if avatar.poll() is not None:
@@ -273,11 +277,14 @@ def base_config(args, grid_path: Path, cells: list[int]) -> dict:
         "time_limit_s": args.time_limit, "time_limit_source": args.time_limit_source,
         "early_stop": {"fault": True, "all_in_bins": not args.no_early_stop},
         "orchestrator_config": args.orch_config, "sim_config": args.sim_config, "robot_config": args.robot_config,
-        "lighting": f"fixed, seed {args.lighting_seed}",
+        "lighting": f"fixed, seed {args.lighting_seed}, profile {args.lighting_profile}",
+        "avatar_root": Path(args.avatar_root).as_posix() if args.avatar_root else None,
+        "avatar_config": "the avatar's own config/config.yaml" if args.avatar_own_config else "generated",
         "latency": "none injected (sim and orchestrator on one machine, UDP loopback)",
         "success": "probe parcel resting in its colour's bin at episode end (held 1 s, xy < 8 cm of bin centre, "
                    "z < 0.80 m), and no arm fault in the episode",
-        "repos": {"teleop-simulator": git_sha(sim_root), "teleop-orchestrator": git_sha(orch_root)},
+        "repos": {"teleop-simulator": git_sha(sim_root), "teleop-orchestrator": git_sha(orch_root),
+                  **({"avatar": git_sha(Path(args.avatar_root))} if args.avatar_root else {})},
         "attempts": [],
     }
 
@@ -303,6 +310,14 @@ def main(argv=None) -> int:
     ap.add_argument("--sim-python", default=sys.executable)
     ap.add_argument("--orch-python", default=sys.executable)
     ap.add_argument("--lighting-seed", type=int, default=0)
+    ap.add_argument("--lighting-profile", default="current", choices=("current", "sept2026"))
+    ap.add_argument("--avatar-root", default=None,
+                    help="separate sim checkout whose build/ avatar runs (logs land in its logs/); "
+                         "the grid server still runs from --sim-root")
+    ap.add_argument("--avatar-own-config", action="store_true",
+                    help="start the avatar without a config argument (it reads its own config/config.yaml)")
+    ap.add_argument("--server-sim-config", default=None,
+                    help="sim config the grid server reads (default: the generated one)")
     ap.add_argument("--no-alternate", action="store_true", help="keep the grid's probe on every repeat")
     ap.add_argument("--no-early-stop", action="store_true", help="run every episode to the time limit")
     ap.add_argument("--server-wait", type=float, default=2.0)
@@ -322,6 +337,7 @@ def main(argv=None) -> int:
     grid_path = Path(args.grid)
     grid = load_yaml(grid_path)
     sim_root = Path(args.sim_root)
+    sim_logs = Path(args.avatar_root or args.sim_root) / "logs"
     task_path = sim_root / grid["task"]
     colors = object_colors(load_yaml(task_path))
     cells = args.cells if args.cells else list(range(len(grid["entries"])))
@@ -348,7 +364,7 @@ def main(argv=None) -> int:
         for attempt in sorted(run_dir.glob("attempt_*")):
             info_path = attempt / "info.json"
             info = json.loads(info_path.read_text()) if info_path.exists() else {"attempt": attempt.name}
-            new = score_attempt(attempt, sim_root / "logs")
+            new = score_attempt(attempt, sim_logs)
             info["scored"] = len(new)
             config["attempts"].append(info)
             records = merge(records, new)
@@ -367,7 +383,7 @@ def main(argv=None) -> int:
         except KeyboardInterrupt:
             interrupted = True
             info = {"attempt": attempt.name, "stop_reason": "interrupted"}
-        new = score_attempt(attempt, sim_root / "logs")
+        new = score_attempt(attempt, sim_logs)
         info["scored"] = len(new)
         config["attempts"].append(info)
         records = merge(records, new)
