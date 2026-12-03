@@ -127,6 +127,14 @@ def find_avatar(sim_root: Path) -> Path:
     raise FileNotFoundError(f"no avatar binary under {sim_root / 'build'}")
 
 
+def manifest_phase(attempt: Path) -> str | None:
+    found = sorted((attempt / "orch").glob("*/manifest.json"))
+    try:
+        return json.loads(found[-1].read_text()).get("phase") if found else None
+    except (ValueError, OSError):
+        return None
+
+
 def manifest_trials(attempt: Path) -> int:
     found = sorted((attempt / "orch").glob("*/manifest.json"))
     if not found:
@@ -148,6 +156,8 @@ def stop_proc(p: subprocess.Popen | None, wait_s: float = 10.0) -> None:
 
 
 def send_line(p: subprocess.Popen, line: str) -> None:
+    if p.stdin is None or p.stdin.closed:
+        return
     try:
         p.stdin.write((line + "\n").encode())
         p.stdin.flush()
@@ -194,6 +204,7 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
                                 stderr=subprocess.STDOUT)
         send_line(orch, "yes")
         last_n, last_change = -1, time.monotonic()
+        stdin_open = True
         stall_s = args.time_limit + args.reset_timeout + args.stall_margin
         while True:
             time.sleep(2.0)
@@ -203,6 +214,12 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
             if avatar.poll() is not None:
                 info["stop_reason"] = f"avatar exited ({avatar.returncode})"
                 break
+            if stdin_open and manifest_phase(attempt) in ("done", "aborted"):
+                try:
+                    orch.stdin.close()
+                except OSError:
+                    pass
+                stdin_open = False
             n = manifest_trials(attempt)
             if n != last_n:
                 last_n, last_change = n, time.monotonic()
