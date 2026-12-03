@@ -119,6 +119,18 @@ def write_sim_configs(attempt: Path, sim_root: Path, sim_config: str, robot_conf
     return sim_path, top_path
 
 
+def write_legacy_orch_config(attempt: Path, orch_root: Path, orch_config: str, checkpoint: Path,
+                             camera_params: Path) -> Path:
+    """Orchestrator config for an older orchestrator checkout without --checkpoint: the checkpoint
+    and the camera parameters are written in as absolute paths."""
+    cfg = load_yaml(orch_root / orch_config)
+    cfg["modules"]["policy"]["checkpoint"] = checkpoint.resolve().as_posix()
+    cfg.setdefault("geometry", {})["camera_params_path"] = camera_params.resolve().as_posix()
+    out = attempt / "system.yaml"
+    out.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    return out.resolve()
+
+
 def find_avatar(sim_root: Path) -> Path:
     for sub in ("build/Release/avatar.exe", "build/Debug/avatar.exe", "build/Release/avatar", "build/avatar"):
         p = sim_root / sub
@@ -199,11 +211,16 @@ def run_attempt(args, attempt: Path, todo: list[dict], grid: dict) -> dict:
         if avatar.poll() is not None:
             info["stop_reason"] = f"avatar exited ({avatar.returncode}), see avatar.log"
             return info
-        cmd = [args.orch_python, "-u", "run.py", args.orch_config, "--trials", str(len(todo)),
-               "--timeout", str(args.time_limit), "--name", args.name, "--out", str((attempt / "orch").resolve()),
-               "--checkpoint", str(Path(args.checkpoint).resolve()), "--end-on-fault"]
-        if not args.no_early_stop:
-            cmd.append("--stop-when-binned")
+        orch_cfg = args.orch_config
+        if args.orch_legacy:
+            orch_cfg = str(write_legacy_orch_config(attempt, orch_root, args.orch_config, Path(args.checkpoint),
+                                                    avatar_root / "logs" / "camera_params.json"))
+        cmd = [args.orch_python, "-u", "run.py", orch_cfg, "--trials", str(len(todo)),
+               "--timeout", str(args.time_limit), "--name", args.name, "--out", str((attempt / "orch").resolve())]
+        if not args.orch_legacy:
+            cmd += ["--checkpoint", str(Path(args.checkpoint).resolve()), "--end-on-fault"]
+            if not args.no_early_stop:
+                cmd.append("--stop-when-binned")
         orch = subprocess.Popen(cmd, cwd=orch_root, stdin=subprocess.PIPE, stdout=logs["orchestrator"],
                                 stderr=subprocess.STDOUT)
         send_line(orch, "yes")
@@ -275,7 +292,9 @@ def base_config(args, grid_path: Path, cells: list[int]) -> dict:
         "probe_color_alternates": not args.no_alternate,
         "checkpoint": Path(args.checkpoint).as_posix(),
         "time_limit_s": args.time_limit, "time_limit_source": args.time_limit_source,
-        "early_stop": {"fault": True, "all_in_bins": not args.no_early_stop},
+        "early_stop": ({"fault": False, "all_in_bins": False} if args.orch_legacy
+                       else {"fault": True, "all_in_bins": not args.no_early_stop}),
+        "orchestrator_legacy": args.orch_legacy,
         "orchestrator_config": args.orch_config, "sim_config": args.sim_config, "robot_config": args.robot_config,
         "lighting": f"fixed, seed {args.lighting_seed}, profile {args.lighting_profile}",
         "avatar_root": Path(args.avatar_root).as_posix() if args.avatar_root else None,
@@ -316,6 +335,9 @@ def main(argv=None) -> int:
                          "the grid server still runs from --sim-root")
     ap.add_argument("--avatar-own-config", action="store_true",
                     help="start the avatar without a config argument (it reads its own config/config.yaml)")
+    ap.add_argument("--orch-legacy", action="store_true",
+                    help="orchestrator checkout older than b2-batch-eval (no --checkpoint / early stops): pass the "
+                         "checkpoint through a generated config; episodes always run to the time limit")
     ap.add_argument("--server-sim-config", default=None,
                     help="sim config the grid server reads (default: the generated one)")
     ap.add_argument("--no-alternate", action="store_true", help="keep the grid's probe on every repeat")
