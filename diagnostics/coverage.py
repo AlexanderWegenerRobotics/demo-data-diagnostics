@@ -201,3 +201,64 @@ def placed_object_states(points: np.ndarray, z: float, home: tuple[np.ndarray, n
 
 def uncovered_threshold(train_density: np.ndarray, percentile: float = 10.0) -> float:
     return float(np.percentile(train_density, percentile))
+
+
+def finger_yaw(ee_quat: np.ndarray) -> np.ndarray:
+    """Yaw of the EE y axis (finger axis) projected on the table."""
+    y = quat_to_matrix(ee_quat)[..., :, 1]
+    return np.arctan2(y[..., 1], y[..., 0])
+
+
+def trajectory_states(ep: dict, arm: str, obj_period: float) -> tuple[np.ndarray, np.ndarray]:
+    """Per-timestep state [T, 9] of one arm and its periods [9].
+
+    EE position (3), finger yaw (period pi), gripper width, nearest object's position in the EE
+    frame (3) and its yaw relative to the EE (period obj_period).
+    """
+    a = ep["arms"][arm]
+    st, nearest, _ = episode_arm_states(ep, arm)
+    rel = st[np.arange(len(st)), nearest]
+    states = np.column_stack([a["ee_pos"], finger_yaw(a["ee_quat"]), a["gripper"][:, 0], rel[:, :4]])
+    periods = np.array([0, 0, 0, np.pi, 0, 0, 0, 0, obj_period], float)
+    return states, periods
+
+
+def robust_scale(pool: np.ndarray, periods: np.ndarray) -> np.ndarray:
+    """Per-dim IQR/1.349; periodic dims use the std of a uniform angle over their period."""
+    q75, q25 = np.percentile(pool, [75, 25], axis=0)
+    s = (q75 - q25) / 1.349
+    per = periods > 0
+    s[per] = periods[per] / np.sqrt(12)
+    return np.where(s > 1e-6, s, 1.0)
+
+
+def phase_config(spec: dict) -> dict:
+    ph = spec.get("phases")
+    if not ph:
+        raise ValueError("spec has no `phases:` block")
+    return ph
+
+
+def phase_labels(ep: dict, arm: str, arm_index: int, ph: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Phase label per timestep, distance to the nearest object, and gripper-open flag.
+
+    Follows the spec's `phases` block: objects are sampled from the raw scene log at the first
+    scene row at or after each frame, only objects on the table count, the gripper is open when
+    the commanded width exceeds `gripper_open_cmd`, open frames are bucketed by xy distance,
+    closed frames get `closed_label`, open frames with no object on the table `none_label`.
+    """
+    o = ep["objects"]
+    idx = np.clip(np.searchsorted(o["scene_t_ns"], ep["t_ns"]), 0, len(o["scene_t_ns"]) - 1)
+    xyz = o["scene_pos"][idx]
+    on = (xyz[..., 2] < ph["table_z_max"]) & (xyz[..., 0] < ph["table_x_max"])
+    ee = ep["arms"][arm]["ee_pos"]
+    d = np.linalg.norm(xyz[..., :2] - ee[:, None, :2], axis=-1)
+    d[~on] = np.inf
+    dist = d.min(axis=1)
+    cmd = ep["act"][:, arm_index * ph["act_dims_per_arm"] + ph["gripper_cmd_index"]]
+    is_open = cmd > ph["gripper_open_cmd"]
+    labels = np.full(len(dist), ph["none_label"], dtype=object)
+    for b in ph["buckets"]:
+        labels[is_open & (dist >= b["lo"]) & (dist < b["hi"])] = b["name"]
+    labels[~is_open] = ph["closed_label"]
+    return labels, dist, is_open
