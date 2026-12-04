@@ -1,5 +1,6 @@
 #!/bin/bash -l
-# A2 SCC job array: one robomimic BC-RNN training run per line of $A2_ROOT/runs.txt (21 runs).
+# SCC job array: one robomimic training run per line of $RUN_ROOT/runs.txt (A2: RUN_ROOT=$A2_ROOT, 21 runs; C3R: RUN_ROOT=$A2_ROOT/c3r, 4 runs).
+# The conda env is always $A2_ROOT/env.
 #
 # Prerequisite: bash experiments/a2_scc_setup.sh (creates $A2_ROOT/env, data, masks, configs, runs.txt).
 #
@@ -11,7 +12,9 @@
 # Submit (from the repo checkout on the SCC):
 #   qsub -P $A2_PROJECT -t 1-21 -o $A2_ROOT/sge_logs -v A2_ROOT=$A2_ROOT experiments/a2_submit.sh
 # Resubmit selected tasks (resumes from last.pth if the run dir exists):
-#   qsub -P $A2_PROJECT -t 7,12 -o $A2_ROOT/sge_logs -v A2_ROOT=$A2_ROOT experiments/a2_submit.sh
+#   qsub -P $A2_PROJECT -t 7 -o $A2_ROOT/sge_logs -v A2_ROOT=$A2_ROOT experiments/a2_submit.sh   (one range per -t)
+# C3R:
+#   qsub -P $A2_PROJECT -t 1-4 -o $A2_ROOT/c3r/sge_logs -v A2_ROOT=$A2_ROOT,RUN_ROOT=$A2_ROOT/c3r experiments/a2_submit.sh
 # Monitor:
 #   qstat -u $USER ; tail -f $A2_ROOT/sge_logs/a2_square.o<jobid>.<taskid>
 #
@@ -25,13 +28,14 @@ set -euo pipefail
 
 : "${A2_ROOT:?pass -v A2_ROOT=...}"
 : "${SGE_TASK_ID:?run as an array job (qsub -t)}"
+RUN_ROOT="${RUN_ROOT:-$A2_ROOT}"
 
 module load miniconda
 conda activate "$A2_ROOT/env"
 export OMP_NUM_THREADS="${NSLOTS:-4}"
 
-read -r NAME CONFIG < <(sed -n "${SGE_TASK_ID}p" "$A2_ROOT/runs.txt")
-RUN_DIR="$A2_ROOT/trained_models/$NAME"
+read -r NAME CONFIG < <(sed -n "${SGE_TASK_ID}p" "$RUN_ROOT/runs.txt")
+RUN_DIR="$RUN_ROOT/trained_models/$NAME"
 echo "task $SGE_TASK_ID run $NAME host $(hostname) gpu $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1) start $(date -Is)"
 
 RESUME=()

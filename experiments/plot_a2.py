@@ -51,7 +51,7 @@ def plot_filtering(res: dict, key: str, out: Path) -> None:
     ax.set_ylim(0, 1.08)
     ax.set_ylabel(f"success rate ({key.replace('_', ' ')})", fontsize=9)
     n = res["config"]["rollout"]["n"]
-    ax.set_title(f"Square-MH, BC-RNN low-dim: filtering by trajectory quality score\nmean ± std over seeds, {n} rollouts per evaluation, dots = seeds", fontsize=9)
+    ax.set_title(f"Square-MH, BC-RNN low-dim: filtering by trajectory quality score\nmean ± std over seeds, {n} rollouts per checkpoint, dots = seeds", fontsize=9)
     style(ax)
     fig.tight_layout()
     fig.savefig(out, dpi=160)
@@ -93,9 +93,10 @@ def main() -> None:
     ap.add_argument("--json", type=Path, default=root / "results" / "a2_filtering_square.json")
     ap.add_argument("--key", default="best_success", help="best_success | last_success | last5_mean_success")
     ap.add_argument("--out-dir", type=Path, default=root / "results")
+    ap.add_argument("--tag", default="", help="suffix for the output file names, e.g. reeval")
     args = ap.parse_args()
     res = json.loads(args.json.read_text())
-    suffix = "" if args.key == "best_success" else f"_{args.key}"
+    suffix = ("" if args.key == "best_success" else f"_{args.key}") + (f"_{args.tag}" if args.tag else "")
     plot_filtering(res, args.key, args.out_dir / f"a2_filtering_square{suffix}.png")
     plot_scaling(res, args.key, args.out_dir / f"a2_scaling_square{suffix}.png")
 
