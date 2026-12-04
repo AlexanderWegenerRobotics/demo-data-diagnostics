@@ -1,0 +1,519 @@
+{
+ "experiment": "a2_reeval_square",
+ "date": "2026-12-04",
+ "git": "d34c243",
+ "config": {
+  "source_runs": "/projectnb/rlvn/students/wegener/ddd_a2/runs.json",
+  "rollout": {
+   "n": 200
+  },
+  "seeds": "shared across all runs and checkpoints",
+  "best": "the last best-success checkpoint robomimic saved during training (selected on 50-rollout evals), re-evaluated on fresh seeds",
+  "last": "last.pth (epoch 2000)",
+  "std": "sample std over training seeds (ddof=1)"
+ },
+ "metrics": {
+  "n_runs_complete": 21,
+  "incomplete_runs": [],
+  "per_condition": {
+   "all": {
+    "n_demos": [
+     300
+    ],
+    "best_success": {
+     "mean": 0.4266666666666667,
+     "std": 0.05686240703077326,
+     "n_seeds": 3
+    },
+    "last_success": {
+     "mean": 0.355,
+     "std": 0.07399324293474371,
+     "n_seeds": 3
+    }
+   },
+   "score_top200": {
+    "n_demos": [
+     200
+    ],
+    "best_success": {
+     "mean": 0.4133333333333334,
+     "std": 0.04041451884327381,
+     "n_seeds": 3
+    },
+    "last_success": {
+     "mean": 0.3333333333333333,
+     "std": 0.08948929172439199,
+     "n_seeds": 3
+    }
+   },
+   "score_bottom200": {
+    "n_demos": [
+     200
+    ],
+    "best_success": {
+     "mean": 0.49333333333333335,
+     "std": 0.10016652800877811,
+     "n_seeds": 3
+    },
+    "last_success": {
+     "mean": 0.33,
+     "std": 0.08529361054615991,
+     "n_seeds": 3
+    }
+   },
+   "random200": {
+    "n_demos": [
+     200
+    ],
+    "best_success": {
+     "mean": 0.4383333333333333,
+     "std": 0.11003787226829377,
+     "n_seeds": 3
+    },
+    "last_success": {
+     "mean": 0.3283333333333333,
+     "std": 0.13985111130532116,
+     "n_seeds": 3
+    }
+   },
+   "tier_oracle200": {
+    "n_demos": [
+     200
+    ],
+    "best_success": {
+     "mean": 0.42333333333333334,
+     "std": 0.08020806277010642,
+     "n_seeds": 3
+    },
+    "last_success": {
+     "mean": 0.32666666666666666,
+     "std": 0.04536885862938731,
+     "n_seeds": 3
+    }
+   },
+   "scale_10": {
+    "n_demos": [
+     30
+    ],
+    "best_success": {
+     "mean": 0.0325,
+     "std": 0.038890872965260115,
+     "n_seeds": 2
+    },
+    "last_success": {
+     "mean": 0.024999999999999998,
+     "std": 0.0282842712474619,
+     "n_seeds": 2
+    }
+   },
+   "scale_25": {
+    "n_demos": [
+     75
+    ],
+    "best_success": {
+     "mean": 0.1675,
+     "std": 0.0035355339059327407,
+     "n_seeds": 2
+    },
+    "last_success": {
+     "mean": 0.10750000000000001,
+     "std": 0.0459619407771256,
+     "n_seeds": 2
+    }
+   },
+   "scale_50": {
+    "n_demos": [
+     150
+    ],
+    "best_success": {
+     "mean": 0.35,
+     "std": 0.21213203435596426,
+     "n_seeds": 2
+    },
+    "last_success": {
+     "mean": 0.265,
+     "std": 0.04949747468305831,
+     "n_seeds": 2
+    }
+   }
+  },
+  "comparisons": {
+   "score_top200_minus_random200": {
+    "best": {
+     "diff": -0.025,
+     "ci95_bootstrap_over_initial_states": [
+      -0.07666666666666667,
+      0.028333333333333332
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    },
+    "last": {
+     "diff": 0.004999999999999994,
+     "ci95_bootstrap_over_initial_states": [
+      -0.045,
+      0.055
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    }
+   },
+   "score_top200_minus_tier_oracle200": {
+    "best": {
+     "diff": -0.01000000000000001,
+     "ci95_bootstrap_over_initial_states": [
+      -0.065,
+      0.04333333333333332
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    },
+    "last": {
+     "diff": 0.006666666666666663,
+     "ci95_bootstrap_over_initial_states": [
+      -0.04833333333333334,
+      0.06166666666666666
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    }
+   },
+   "score_top200_minus_all": {
+    "best": {
+     "diff": -0.013333333333333329,
+     "ci95_bootstrap_over_initial_states": [
+      -0.06333333333333332,
+      0.03666666666666667
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    },
+    "last": {
+     "diff": -0.02166666666666667,
+     "ci95_bootstrap_over_initial_states": [
+      -0.075,
+      0.03166666666666666
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    }
+   },
+   "score_top200_minus_score_bottom200": {
+    "best": {
+     "diff": -0.08000000000000002,
+     "ci95_bootstrap_over_initial_states": [
+      -0.13170833333333334,
+      -0.02666666666666667
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    },
+    "last": {
+     "diff": 0.003333333333333333,
+     "ci95_bootstrap_over_initial_states": [
+      -0.04833333333333334,
+      0.055
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    }
+   },
+   "tier_oracle200_minus_random200": {
+    "best": {
+     "diff": -0.014999999999999993,
+     "ci95_bootstrap_over_initial_states": [
+      -0.065,
+      0.03500000000000001
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    },
+    "last": {
+     "diff": -0.0016666666666666674,
+     "ci95_bootstrap_over_initial_states": [
+      -0.04833333333333334,
+      0.0433749999999994
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    }
+   },
+   "random200_minus_score_bottom200": {
+    "best": {
+     "diff": -0.055,
+     "ci95_bootstrap_over_initial_states": [
+      -0.10333333333333333,
+      -0.0066666666666666645
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    },
+    "last": {
+     "diff": -0.0016666666666666642,
+     "ci95_bootstrap_over_initial_states": [
+      -0.05,
+      0.045
+     ],
+     "note": "seed-averaged success per initial state, paired over the shared seeds; CI ignores training-seed variance"
+    }
+   }
+  },
+  "filter_order": [
+   "all",
+   "score_top200",
+   "random200",
+   "tier_oracle200",
+   "score_bottom200"
+  ],
+  "scale_order": [
+   "scale_10",
+   "scale_25",
+   "scale_50",
+   "all"
+  ]
+ },
+ "per_item": [
+  {
+   "run": "a2_square_all_seed0",
+   "condition": "all",
+   "seed": 0,
+   "mask": "a2_all",
+   "n_demos": 300,
+   "complete": true,
+   "best_success": 0.38,
+   "last_success": 0.27,
+   "best_ckpt": "model_epoch_1450_low_dim_v15_success_0.48.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_all_seed1",
+   "condition": "all",
+   "seed": 1,
+   "mask": "a2_all",
+   "n_demos": 300,
+   "complete": true,
+   "best_success": 0.49,
+   "last_success": 0.39,
+   "best_ckpt": "model_epoch_500_low_dim_v15_success_0.66.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_all_seed2",
+   "condition": "all",
+   "seed": 2,
+   "mask": "a2_all",
+   "n_demos": 300,
+   "complete": true,
+   "best_success": 0.41,
+   "last_success": 0.405,
+   "best_ckpt": "model_epoch_400_low_dim_v15_success_0.52.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_score_top200_seed0",
+   "condition": "score_top200",
+   "seed": 0,
+   "mask": "a2_score_top200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.46,
+   "last_success": 0.385,
+   "best_ckpt": "model_epoch_1050_low_dim_v15_success_0.58.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_score_top200_seed1",
+   "condition": "score_top200",
+   "seed": 1,
+   "mask": "a2_score_top200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.39,
+   "last_success": 0.23,
+   "best_ckpt": "model_epoch_550_low_dim_v15_success_0.52.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_score_top200_seed2",
+   "condition": "score_top200",
+   "seed": 2,
+   "mask": "a2_score_top200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.39,
+   "last_success": 0.385,
+   "best_ckpt": "model_epoch_900_low_dim_v15_success_0.5.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_score_bottom200_seed0",
+   "condition": "score_bottom200",
+   "seed": 0,
+   "mask": "a2_score_bottom200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.39,
+   "last_success": 0.355,
+   "best_ckpt": "model_epoch_1300_low_dim_v15_success_0.46.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_score_bottom200_seed1",
+   "condition": "score_bottom200",
+   "seed": 1,
+   "mask": "a2_score_bottom200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.59,
+   "last_success": 0.235,
+   "best_ckpt": "model_epoch_750_low_dim_v15_success_0.58.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_score_bottom200_seed2",
+   "condition": "score_bottom200",
+   "seed": 2,
+   "mask": "a2_score_bottom200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.5,
+   "last_success": 0.4,
+   "best_ckpt": "model_epoch_750_low_dim_v15_success_0.62.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_random200_seed0",
+   "condition": "random200",
+   "seed": 0,
+   "mask": "a2_random200_s0",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.435,
+   "last_success": 0.435,
+   "best_ckpt": "model_epoch_2000_low_dim_v15_success_0.54.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_random200_seed1",
+   "condition": "random200",
+   "seed": 1,
+   "mask": "a2_random200_s1",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.33,
+   "last_success": 0.17,
+   "best_ckpt": "model_epoch_950_low_dim_v15_success_0.36.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_random200_seed2",
+   "condition": "random200",
+   "seed": 2,
+   "mask": "a2_random200_s2",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.55,
+   "last_success": 0.38,
+   "best_ckpt": "model_epoch_1050_low_dim_v15_success_0.58.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_tier_oracle200_seed0",
+   "condition": "tier_oracle200",
+   "seed": 0,
+   "mask": "a2_tier_oracle200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.5,
+   "last_success": 0.345,
+   "best_ckpt": "model_epoch_1300_low_dim_v15_success_0.58.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_tier_oracle200_seed1",
+   "condition": "tier_oracle200",
+   "seed": 1,
+   "mask": "a2_tier_oracle200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.34,
+   "last_success": 0.275,
+   "best_ckpt": "model_epoch_450_low_dim_v15_success_0.44.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_tier_oracle200_seed2",
+   "condition": "tier_oracle200",
+   "seed": 2,
+   "mask": "a2_tier_oracle200",
+   "n_demos": 200,
+   "complete": true,
+   "best_success": 0.43,
+   "last_success": 0.36,
+   "best_ckpt": "model_epoch_500_low_dim_v15_success_0.62.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_scale_10_seed0",
+   "condition": "scale_10",
+   "seed": 0,
+   "mask": "a2_scale_10_s0",
+   "n_demos": 30,
+   "complete": true,
+   "best_success": 0.005,
+   "last_success": 0.005,
+   "best_ckpt": "model_epoch_550_low_dim_v15_success_0.04.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_scale_10_seed1",
+   "condition": "scale_10",
+   "seed": 1,
+   "mask": "a2_scale_10_s1",
+   "n_demos": 30,
+   "complete": true,
+   "best_success": 0.06,
+   "last_success": 0.045,
+   "best_ckpt": "model_epoch_500_low_dim_v15_success_0.1.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_scale_25_seed0",
+   "condition": "scale_25",
+   "seed": 0,
+   "mask": "a2_scale_25_s0",
+   "n_demos": 75,
+   "complete": true,
+   "best_success": 0.165,
+   "last_success": 0.075,
+   "best_ckpt": "model_epoch_1000_low_dim_v15_success_0.3.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_scale_25_seed1",
+   "condition": "scale_25",
+   "seed": 1,
+   "mask": "a2_scale_25_s1",
+   "n_demos": 75,
+   "complete": true,
+   "best_success": 0.17,
+   "last_success": 0.14,
+   "best_ckpt": "model_epoch_450_low_dim_v15_success_0.26.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_scale_50_seed0",
+   "condition": "scale_50",
+   "seed": 0,
+   "mask": "a2_scale_50_s0",
+   "n_demos": 150,
+   "complete": true,
+   "best_success": 0.2,
+   "last_success": 0.23,
+   "best_ckpt": "model_epoch_550_low_dim_v15_success_0.26.pth",
+   "n_rollouts": 200
+  },
+  {
+   "run": "a2_square_scale_50_seed1",
+   "condition": "scale_50",
+   "seed": 1,
+   "mask": "a2_scale_50_s1",
+   "n_demos": 150,
+   "complete": true,
+   "best_success": 0.5,
+   "last_success": 0.3,
+   "best_ckpt": "model_epoch_750_low_dim_v15_success_0.48.pth",
+   "n_rollouts": 200
+  }
+ ],
+ "notes": ""
+}
