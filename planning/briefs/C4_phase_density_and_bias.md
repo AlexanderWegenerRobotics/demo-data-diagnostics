@@ -8,7 +8,7 @@ Two checks of the coverage diagnostic on existing data only.
 (ii) **Planted-bias detection.** Subset the existing 208 episodes to a deliberately biased set (e.g. episodes whose mean parcel x is below the median; a second variant by yaw half) and check that kNN density flags the removed region. Tests the detector without any retraining.
 
 ## Inputs
-- Data: sorting episodes HDF5 (Windows: `C:/Users/ceti/Documents/05_data/teleop-sorting_v2/avatar`), `teleop-policy/data/splits_v4/`, `teleop-policy/eval_by_phase_val.csv` and `scripts/eval_by_phase.py` (read how phases are defined there: reach / grasp / transport / place or similar — reuse the same phase definition, do not invent a new one).
+- Data: sorting episodes HDF5 (Windows: `C:/Users/ceti/Documents/05_data/teleop-sorting_v2/avatar`), `teleop-policy/data/splits_v4/`, `teleop-policy/eval_by_phase_val.csv` and `scripts/eval_by_phase.py` (read how phases are defined there — reuse the same phase definition, do not invent a new one). Correction 2026-12-02 (C4): eval_by_phase has no reach/grasp/transport/place phases; it buckets gripper-open frames by EE–parcel xy distance (<5, 5–15, >15 cm) and has no error for closed frames. The CSV comes from an older checkpoint on data/splits (63/16), not splits_v4.
 - Code: `diagnostics/coverage.py` (extend with trajectory-state density), `diagnostics/io.py`, new `experiments/c4_phase_density.py`, `experiments/c4_planted_bias.py`, `experiments/plot_c4.py`.
 - Read: `planning/results/C1_results.md` (density (b) findings, schema corrections), 03_conventions.md.
 

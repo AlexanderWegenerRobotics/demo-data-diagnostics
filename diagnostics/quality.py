@@ -167,3 +167,38 @@ def learned_score_loo(F: np.ndarray, tier: np.ndarray, groups: np.ndarray, C: fl
     lr = full[-1]
     coef = {"classes": lr.classes_.tolist(), "coef": lr.coef_.tolist(), "features": list(FEATURES)}
     return score, coef
+
+
+SUM_OVER_ARMS = ("path_length", "pauses", "reversals", "gripper_toggles")
+MEAN_OVER_ARMS = ("path_ratio", "mean_jerk")
+
+
+def multi_arm_features(ep: dict, params: QualityParams | None = None, mask_key: str = "engaged",
+                       min_path: float = 0.3) -> tuple[dict[str, float], list[str]]:
+    """episode_features per arm (on its `mask_key` frames), combined over the arms that moved.
+
+    Uses ep["arms"] when present (one entry per arm with ee_pos, gripper and the mask);
+    otherwise falls back to the single-arm fields. duration is the longest masked span;
+    counts and path length are summed over active arms; path ratio and jerk are averaged.
+    An arm is active if its masked path exceeds min_path metres.
+    """
+    if "arms" not in ep:
+        return episode_features(ep, params), ["primary"]
+    per_arm, durations = {}, []
+    for name, a in ep["arms"].items():
+        idx = np.flatnonzero(a[mask_key]) if mask_key in a else np.arange(len(a["ee_pos"]))
+        if len(idx) < 10:
+            continue
+        sl = slice(idx[0], idx[-1] + 1)
+        f = episode_features({"ee_pos": a["ee_pos"][sl], "gripper": a["gripper"][sl], "dt": ep["dt"]}, params)
+        durations.append(f["duration"])
+        if f["path_length"] >= min_path:
+            per_arm[name] = f
+    if not per_arm:
+        return {k: float("nan") for k in FEATURES}, []
+    out = {"duration": float(max(durations))}
+    for k in SUM_OVER_ARMS:
+        out[k] = float(sum(f[k] for f in per_arm.values()))
+    for k in MEAN_OVER_ARMS:
+        out[k] = float(np.mean([f[k] for f in per_arm.values()]))
+    return {k: out[k] for k in FEATURES}, sorted(per_arm)
