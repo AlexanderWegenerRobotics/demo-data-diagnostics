@@ -28,3 +28,16 @@ spawn:
 diagnostics:
   yaw_symmetry: 4
 perturbations: []
+phases:
+  source: teleop-policy/scripts/eval_by_phase.py
+  table_z_max: 0.75
+  table_x_max: 0.8
+  gripper_open_cmd: 0.04
+  act_dims_per_arm: 10
+  gripper_cmd_index: 9
+  buckets:
+  - {name: "<5 cm", lo: 0.0, hi: 0.05}
+  - {name: "5-15 cm", lo: 0.05, hi: 0.15}
+  - {name: ">15 cm", lo: 0.15, hi: .inf}
+  closed_label: closed
+  none_label: no parcel
