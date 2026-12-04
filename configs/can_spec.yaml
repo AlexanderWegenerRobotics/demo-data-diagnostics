@@ -1,0 +1,36 @@
+task: robomimic can ph (PickPlaceCan)
+source: robosuite placement sampler CollisionObjectSampler, centre range shrunk by
+  the object's horizontal radius
+spawn:
+  x_range:
+  - -0.02000000000000001
+  - 0.22000000000000003
+  y_range:
+  - -0.42
+  - -0.07999999999999999
+  yaw_range:
+  - 0.0
+  - 0.0
+  z: 0.8
+  exclusions: []
+diagnostics:
+  note: 'yaw_range collapsed to [0, 0]: the can is rotationally symmetric about z,
+    so yaw carries no coverage information and the density uses (x, y) only; the simulator
+    samples yaw in sampler.yaw_range'
+sampler:
+  reference_pos:
+  - 0.1
+  - -0.25
+  - 0.8
+  x_range:
+  - -0.14500000000000002
+  - 0.14500000000000002
+  y_range:
+  - -0.195
+  - 0.195
+  object_horizontal_radius: 0.025
+  ensure_object_boundary_in_range: true
+  yaw_range:
+  - 0.0
+  - 6.283185307179586
+perturbations: []
