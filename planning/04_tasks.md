@@ -6,25 +6,29 @@ Implementation chats edit only their own row's status and the "result" column.
 | ID | Track | Task | Depends on | Status | Result |
 |---|---|---|---|---|---|
 | A1 | A | quality.py features + Spearman vs. Can-MH operator tiers | — | done (2026-12-01, results/a1_quality_vs_tiers.json) | score (4 features: duration, path ratio, pauses, reversals) ρ=0.73 (n=300, p=1e-50), AUC better-vs-worse 0.98; all-7 score ρ=0.64, AUC 0.92; learned LOOO ρ=0.13. Carried by duration (0.72), path ratio (0.65), pauses (0.56), reversals (0.54); jerk and gripper toggles ≈0. Data: data/can_mh_low_dim_v15.hdf5 |
-| A2 | A | SCC batch on Square-MH: filtering {all, score-top200, score-bottom200, random200, tier-oracle200} × 3 seeds + scaling curve {10,25,50,100}% × 2 seeds; A1 features on Square-MH | A1 | todo (brief ready: briefs/A2_filtering_square.md) | |
-| A3 | A | CUPID influence on Can-MH (optional) | A2 queued | todo | |
-| A4 | A | A1 on Lift-MH (Square-MH covered by A2) (optional, RQ4) | A1 | todo | |
+| A2 | A | SCC batch on Square-MH: filtering + scaling | A1 | done (2026-12-04 incl. 200-rollout re-eval, results/A2_results.md) | re-eval best: all 0.43, top200 0.41, bottom200 0.49, random 0.44, oracle 0.42 (all within noise); scaling last 0.03/0.11/0.27/0.36 |
+| A3 | A | CUPID influence on Can-MH | — | cut (2026-12-03) | |
+| A4 | A | A1 on Lift-MH (Square covered by A2) | A1 | optional | |
 | B1 | B | Grid spawn mode in episode_config_server.py | — | done (2026-12-02): sim check on Mac, 2×2 grid × repeat 2 → 8 episodes in order, grid_index/repeat_index in arm_left_meta.csv, spawn xy error 0.0 mm, parked parcels stable on floor | teleop-simulator branch b1-grid-spawn-mode (ee4aabf): scripts/episode_config_server.py (grid mode), scripts/make_grid.py, scripts/check_grid_episodes.py, config/grids/sorting_5x5.yaml; merged locally into dev-wip on the Windows machine; report: planning/results/B1_results.md |
-| B2 | B | Batch eval script: pose list → sim+orchestrator+ACT → results JSON | B1 sim check | todo (brief ready: briefs/B2_batch_eval.md) | |
-| B3 | B | Perturbation message (release / wrench at step t) (later) | B2 | todo | |
+| B2 | B | Batch eval harness for the teleop sim | B1 | done (2026-12-03, results/B2_results.md). Current sim: ACT 0/64. September clone (sim da79532, orchestrator 47dcf16): policy runs but sorts 1–2 of 32 parcels, 0/8 probes → cannot show a coverage effect | envs/teleop_eval.py, parse_episodes.py; 54 s/episode (5.2 h on Sept orchestrator without early stops) |
+| B3 | B | Perturbation message | B2 | cut (2026-12-03) | |
 | C1 | C | kNN density on existing sorting episodes (spawn pose + gripper-relative obj pose) | io.py loader for teleop HDF5 | done (2026-12-02) | planning/results/C1_results.md; results/c1_knn_coverage.json, .png (branch c1-knn-coverage) |
-| C2 | C | VAE latent density: along trajectories (phase-resolved) and on the C3 grid; compare to kNN (C4) and to C3 success | C1, C4 | todo | |
-| C4 | C | No-teleop RQ2 checks: (i) planted-bias detection by subsetting existing episodes, (ii) trajectory-state density per task phase vs. ACT per-phase error from teleop-policy eval_by_phase | C1 | todo (brief ready: briefs/C4_phase_density_and_bias.md) | |
-| C3 | C | ACT checkpoint on extended grid (in-spec + bin ring + out-of-spec); success vs. density (RQ2 figure) | B2, C1 | todo (brief ready: briefs/C3_grid_eval.md) | |
-| D1 | D | State-targeted collection: policy drives from grid cell, operator takes over at low-density phase (coverage-gated DAgger), 50 episodes; fallback = 50 demos with probe in ring/out-of-spec cells. Control = 50 random in-spec demos | C3, C4 | todo (pending Alex confirm; brief after C3/C4) | |
-| D2 | D | Retrain ACT on both, 2 seeds | D1 | todo | |
-| D3 | D | Re-evaluate on grid (RQ3 figure) | D2 | todo | |
-| D4 | D | Proxy ensemble / GP surrogate as third strategy (optional) | D3 | todo | |
-| E1 | E | Report skeleton in Overleaf | — | todo | |
+| C2 | C | VAE latent density on C4's subsets/queries; recall/false-alarm vs. kNN; idle frames excluded | C4 | todo (brief ready: briefs/C2_vae_density.md; Windows, robotics env) | |
+| C4 | C | No-teleop RQ2 checks: (i) planted-bias detection by subsetting existing episodes, (ii) trajectory-state density per task phase vs. ACT per-phase error from teleop-policy eval_by_phase | C1 | done (2026-12-02, results/C4_results.md); (i) rerun pending relpos_v3 eval_by_phase | bias detection: yaw AUC 0.89 (random 0.44), x AUC 0.71; grasp is NOT the density minimum and ACT error does NOT peak there (precision, not coverage) |
+| C3 | C | Teleop-sim boundary grid (original) | — | cut (2026-12-03): no usable checkpoint exists; replaced by C3R | |
+| C3R | C | Planted gap in robosuite Can-PH (RQ2) | A2 setup | in-progress (A2 chat, 2026-12-03): 4 trainings on GPU queue (job 9090061), grid-eval code ready | |
+| D1 | D | Pool-based targeted selection in Can-PH: 50 by diagnostic vs. 50 random from held-out pool; retrain; eval on grid (RQ3) | C3 | todo (brief ready: briefs/D1R_pool_selection.md) | |
+| D2 | D | (merged into D1) | — | cut | |
+| D3 | D | (merged into D1) | — | cut | |
+| D4 | D | Proxy ensemble disagreement as second selection strategy in D1 (optional) | D1 | optional | |
+| D5 | D | Grasp-phase DAgger (teleop) | — | cut (2026-12-03, sim drift) | |
+| A5 | A | Quality score on 208 teleop sorting episodes vs. outcome labels | A1, C1 | done (2026-12-03, results/A5_results.md) | labels = completion; success-vs-partial AUC 0.66/0.75, n=10 |
+| A5b | A | Alex hand-rates ~40 teleop episodes blind (3-point), Spearman vs. 4-feature score (optional, ~40 min) | A5 | todo (Alex) | |
+| E1 | E | Report skeleton in Overleaf + RQ1/RQ2-offline sections drafted from results | A2 final | in-progress (E1 chat, 2026-12-03): report/ drafted, compiles (6 pp), Overleaf upload by Alex pending | planning/results/E1_results.md; report/main.tex, refs.bib, figures/, EC518_report_overleaf.zip (untracked on main, move to branch e1-report) |
 | E2 | E | Slides skeleton + video storyboard | — | todo | |
 | E3 | E | README with plots | first result | todo | |
 | X1 | — | io.py: loaders for robomimic HDF5 and teleop HDF5 → common episode dict | — | done (2026-12-02): teleop half rewritten in C1 for the real schema (episode_policy.hdf5 + scene.csv, verified on 208 episodes); robomimic half done in A1 (verified on Can-MH, 300 eps, no NaN) | diagnostics/io.py |
 
-Open items for Alex: confirm deadlines; set up worktrees for A2, B2, C4 (and C3 when B2 is done); confirm the D-track change (state-targeted DAgger collection). ACT checkpoint for B2/C3: `teleop-policy/checkpoints/act_sorting_relpos_v3/best.pt` (Windows machine).
+Open items for Alex (2026-12-04): merge a2-filtering-square; push results from Windows and merge c4-phase-density, a5-quality-teleop, b2-batch-eval; commit report/ on e1-report and merge; upload Overleaf zip; optional A5b.
 
 Data paths (resolved 2026-12-02 by C1): sorting episodes `C:/Users/ceti/Documents/05_data/teleop-sorting_v2/avatar` on the Windows machine (213 folders, 208 with episode_policy.hdf5, ~125 GB incl. images); ACT v4 split in `teleop-policy/data/splits_v4/` (train 160, val 35). FMB path still open.
