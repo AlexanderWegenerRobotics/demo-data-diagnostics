@@ -1,0 +1,1142 @@
+{
+ "experiment": "b2_dryrun_sept",
+ "date": "2026-12-03",
+ "git": "e603c73-dirty",
+ "config": {
+  "grid": "../teleop-simulator/config/grids/sorting_2x2_fill3.yaml",
+  "cells": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "repeats": 2,
+  "probe_color_alternates": true,
+  "checkpoint": "../teleop-policy/checkpoints/act_sorting_relpos_v3/best.pt",
+  "time_limit_s": 51.0,
+  "time_limit_source": "1.5 x median engaged duration, splits_v3 train, success",
+  "early_stop": {
+   "fault": false,
+   "all_in_bins": false
+  },
+  "orchestrator_legacy": true,
+  "orchestrator_config": "configs/system.yaml",
+  "sim_config": "config/sim_config_bimanual.yaml",
+  "robot_config": "config/robot_config_bimanual.yaml",
+  "lighting": "fixed, seed 0, profile sept2026",
+  "avatar_root": "C:/Users/ceti/Documents/03_experimental/teleop-simulator-sept",
+  "avatar_config": "the avatar's own config/config.yaml",
+  "latency": "none injected (sim and orchestrator on one machine, UDP loopback)",
+  "success": "probe parcel resting in its colour's bin at episode end (held 1 s, xy < 8 cm of bin centre, z < 0.80 m), and no arm fault in the episode",
+  "repos": {
+   "teleop-simulator": "c64d3a0-dirty",
+   "teleop-orchestrator": "47dcf16",
+   "avatar": "da79532"
+  },
+  "attempts": [
+   {
+    "attempt": "attempt_01",
+    "planned": 8,
+    "started": "2026-12-03T18:28:22",
+    "stop_reason": "orchestrator exited (3221225477)",
+    "wall_s": 463.2,
+    "trials_finished": 8,
+    "scored": 6
+   },
+   {
+    "attempt": "attempt_02",
+    "planned": 2,
+    "started": "2026-12-03T18:36:57",
+    "stop_reason": "orchestrator exited (3221225477)",
+    "wall_s": 137.3,
+    "trials_finished": 2,
+    "scored": 2
+   }
+  ]
+ },
+ "metrics": {
+  "n_episodes": 8,
+  "success": {
+   "n": 8,
+   "k": 0,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "probe_sorted": {
+   "n": 8,
+   "k": 0,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "parcels_sorted_fraction": 0.0312,
+  "all_four_sorted": {
+   "n": 8,
+   "k": 0,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "by_probe_color": {
+   "blue": {
+    "n": 4,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.4899
+    ]
+   },
+   "red": {
+    "n": 4,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.4899
+    ]
+   }
+  },
+  "faults": 0,
+  "end_reasons": {
+   "timeout": 8
+  },
+  "duration_s_median": 51.02,
+  "cycle_s_median": 54.4,
+  "spawn_dxy_mm_max": 2.83,
+  "per_cell": [
+   {
+    "cell": 0,
+    "pose": {
+     "x": 0.5325,
+     "y": -0.15,
+     "yaw": 0.0
+    },
+    "in_spawn_support": true,
+    "success": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "probe_sorted": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "by_probe_color": {
+     "blue": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     },
+     "red": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     }
+    },
+    "parcels_sorted_mean": 0.5,
+    "faults": 0
+   },
+   {
+    "cell": 1,
+    "pose": {
+     "x": 0.5325,
+     "y": 0.15,
+     "yaw": 0.0
+    },
+    "in_spawn_support": true,
+    "success": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "probe_sorted": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "by_probe_color": {
+     "blue": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     },
+     "red": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     }
+    },
+    "parcels_sorted_mean": 0.0,
+    "faults": 0
+   },
+   {
+    "cell": 2,
+    "pose": {
+     "x": 0.6975,
+     "y": -0.15,
+     "yaw": 0.0
+    },
+    "in_spawn_support": false,
+    "success": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "probe_sorted": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "by_probe_color": {
+     "blue": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     },
+     "red": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     }
+    },
+    "parcels_sorted_mean": 0.0,
+    "faults": 0
+   },
+   {
+    "cell": 3,
+    "pose": {
+     "x": 0.6975,
+     "y": 0.15,
+     "yaw": 0.0
+    },
+    "in_spawn_support": false,
+    "success": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "probe_sorted": {
+     "n": 2,
+     "k": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    },
+    "by_probe_color": {
+     "blue": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     },
+     "red": {
+      "n": 1,
+      "k": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     }
+    },
+    "parcels_sorted_mean": 0.0,
+    "faults": 0
+   }
+  ]
+ },
+ "per_item": [
+  {
+   "cell": 0,
+   "repeat_index": 0,
+   "probe": "object_1",
+   "probe_color": "red",
+   "in_spawn_support": true,
+   "spawn": {
+    "grid": {
+     "x": 0.5325,
+     "y": -0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.5325,
+     "y": -0.15,
+     "z": 0.7244,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.5325,
+      "y": -0.15,
+      "z": 0.7244,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6436,
+      "y": -0.0928,
+      "z": 0.7252,
+      "yaw": 1.9188,
+      "scale": 1.0336
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6359,
+      "y": 0.0361,
+      "z": 0.725,
+      "yaw": 4.6919,
+      "scale": 1.0214
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.4656,
+      "y": 0.0042,
+      "z": 0.7258,
+      "yaw": 1.5748,
+      "scale": 1.0621
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.048,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 54.4,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "2048278531",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "007",
+   "run_id": "b2_dryrun_sept_20261203_182839",
+   "trial": 1,
+   "attempt": "attempt_01"
+  },
+  {
+   "cell": 0,
+   "repeat_index": 1,
+   "probe": "object_3",
+   "probe_color": "blue",
+   "in_spawn_support": true,
+   "spawn": {
+    "grid": {
+     "x": 0.5325,
+     "y": -0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.5325,
+     "y": -0.15,
+     "z": 0.731,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 1,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6359,
+      "y": 0.0361,
+      "z": 0.725,
+      "yaw": 4.6919,
+      "scale": 1.0214
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "correct",
+     "first_bin": "bin_2",
+     "t_in_bin_s": 9.2,
+     "spawn": {
+      "x": 0.6436,
+      "y": -0.0928,
+      "z": 0.7252,
+      "yaw": 1.9188,
+      "scale": 1.0336
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.5325,
+      "y": -0.15,
+      "z": 0.731,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.4656,
+      "y": 0.0042,
+      "z": 0.7257,
+      "yaw": 1.5748,
+      "scale": 1.0621
+     }
+    }
+   ],
+   "sort_order": [
+    "object_2"
+   ],
+   "duration_s": 51.033,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 54.42,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "807847404",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "008",
+   "run_id": "b2_dryrun_sept_20261203_182839",
+   "trial": 2,
+   "attempt": "attempt_01"
+  },
+  {
+   "cell": 1,
+   "repeat_index": 0,
+   "probe": "object_1",
+   "probe_color": "red",
+   "in_spawn_support": true,
+   "spawn": {
+    "grid": {
+     "x": 0.5325,
+     "y": 0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.5325,
+     "y": 0.15,
+     "z": 0.7244,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.5325,
+      "y": 0.15,
+      "z": 0.7244,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.5753,
+      "y": -0.0448,
+      "z": 0.7244,
+      "yaw": 5.162,
+      "scale": 0.9146
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "other",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6675,
+      "y": 0.2147,
+      "z": 0.7259,
+      "yaw": 3.3115,
+      "scale": 1.0793
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "other",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.7374,
+      "y": -0.2945,
+      "z": 0.7245,
+      "yaw": 0.3977,
+      "scale": 0.9797
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.006,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 53.93,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "923951103",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "009",
+   "run_id": "b2_dryrun_sept_20261203_182839",
+   "trial": 3,
+   "attempt": "attempt_01"
+  },
+  {
+   "cell": 1,
+   "repeat_index": 1,
+   "probe": "object_3",
+   "probe_color": "blue",
+   "in_spawn_support": true,
+   "spawn": {
+    "grid": {
+     "x": 0.5325,
+     "y": 0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.5325,
+     "y": 0.15,
+     "z": 0.7243,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6675,
+      "y": 0.2147,
+      "z": 0.726,
+      "yaw": 3.3115,
+      "scale": 1.0793
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "other",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.5753,
+      "y": -0.0448,
+      "z": 0.724,
+      "yaw": 5.162,
+      "scale": 0.9146
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.5325,
+      "y": 0.15,
+      "z": 0.7243,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.7374,
+      "y": -0.2945,
+      "z": 0.7239,
+      "yaw": 0.3977,
+      "scale": 0.9797
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.047,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 54.53,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "1434427649",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "017",
+   "run_id": "b2_dryrun_sept_20261203_183714",
+   "trial": 1,
+   "attempt": "attempt_02"
+  },
+  {
+   "cell": 2,
+   "repeat_index": 0,
+   "probe": "object_1",
+   "probe_color": "red",
+   "in_spawn_support": false,
+   "spawn": {
+    "grid": {
+     "x": 0.6975,
+     "y": -0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.6975,
+     "y": -0.15,
+     "z": 0.7245,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6975,
+      "y": -0.15,
+      "z": 0.7245,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6474,
+      "y": 0.1832,
+      "z": 0.7262,
+      "yaw": 0.4828,
+      "scale": 1.0778
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.4806,
+      "y": -0.1806,
+      "z": 0.7255,
+      "yaw": 4.1181,
+      "scale": 1.0441
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.565,
+      "y": -0.0885,
+      "z": 0.7229,
+      "yaw": 3.1861,
+      "scale": 0.9442
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.005,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 54.13,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "938296068",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "010",
+   "run_id": "b2_dryrun_sept_20261203_182839",
+   "trial": 4,
+   "attempt": "attempt_01"
+  },
+  {
+   "cell": 2,
+   "repeat_index": 1,
+   "probe": "object_3",
+   "probe_color": "blue",
+   "in_spawn_support": false,
+   "spawn": {
+    "grid": {
+     "x": 0.6975,
+     "y": -0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.6975,
+     "y": -0.15,
+     "z": 0.7395,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.4806,
+      "y": -0.1806,
+      "z": 0.7254,
+      "yaw": 4.1181,
+      "scale": 1.0441
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6474,
+      "y": 0.1832,
+      "z": 0.7261,
+      "yaw": 0.4828,
+      "scale": 1.0778
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6975,
+      "y": -0.15,
+      "z": 0.7395,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.565,
+      "y": -0.0885,
+      "z": 0.7234,
+      "yaw": 3.1861,
+      "scale": 0.9442
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.015,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 54.17,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "919185265",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "011",
+   "run_id": "b2_dryrun_sept_20261203_182839",
+   "trial": 5,
+   "attempt": "attempt_01"
+  },
+  {
+   "cell": 3,
+   "repeat_index": 0,
+   "probe": "object_1",
+   "probe_color": "red",
+   "in_spawn_support": false,
+   "spawn": {
+    "grid": {
+     "x": 0.6975,
+     "y": 0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.6975,
+     "y": 0.15,
+     "z": 0.7243,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 0.0
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.6975,
+      "y": 0.15,
+      "z": 0.7243,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.4781,
+      "y": 0.2399,
+      "z": 0.7243,
+      "yaw": 4.192,
+      "scale": 0.9418
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.7744,
+      "y": -0.2897,
+      "z": 0.7243,
+      "yaw": 1.2004,
+      "scale": 0.9972
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.734,
+      "y": 0.2894,
+      "z": 0.7243,
+      "yaw": 1.7503,
+      "scale": 0.9425
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.001,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": null,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "948720137",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "018",
+   "run_id": "b2_dryrun_sept_20261203_183714",
+   "trial": 2,
+   "attempt": "attempt_02"
+  },
+  {
+   "cell": 3,
+   "repeat_index": 1,
+   "probe": "object_3",
+   "probe_color": "blue",
+   "in_spawn_support": false,
+   "spawn": {
+    "grid": {
+     "x": 0.6975,
+     "y": 0.15,
+     "yaw": 0.0
+    },
+    "logged": {
+     "x": 0.699,
+     "y": 0.1476,
+     "z": 0.7244,
+     "yaw": 0.0,
+     "scale": 1.0
+    },
+    "dxy_mm": 2.83
+   },
+   "success": false,
+   "probe_sorted": false,
+   "n_parcels": 4,
+   "n_sorted": 0,
+   "parcels": [
+    {
+     "name": "object_1",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.7744,
+      "y": -0.2897,
+      "z": 0.7243,
+      "yaw": 1.2004,
+      "scale": 0.9972
+     }
+    },
+    {
+     "name": "object_2",
+     "color": "red",
+     "target_bin": "bin_2",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.4781,
+      "y": 0.2399,
+      "z": 0.7231,
+      "yaw": 4.192,
+      "scale": 0.9418
+     }
+    },
+    {
+     "name": "object_3",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.699,
+      "y": 0.1476,
+      "z": 0.7244,
+      "yaw": 0.0,
+      "scale": 1.0
+     }
+    },
+    {
+     "name": "object_4",
+     "color": "blue",
+     "target_bin": "bin_1",
+     "final": "on_table",
+     "first_bin": null,
+     "t_in_bin_s": null,
+     "spawn": {
+      "x": 0.734,
+      "y": 0.2894,
+      "z": 0.7231,
+      "yaw": 1.7503,
+      "scale": 0.9425
+     }
+    }
+   ],
+   "sort_order": [],
+   "duration_s": 51.028,
+   "end_reason": "timeout",
+   "fault": false,
+   "fault_count": 0,
+   "cycle_s": 54.54,
+   "reset_ok": true,
+   "hold_reclaims": 0,
+   "seed": "1969442372",
+   "grid_index_source": "served_log",
+   "matched_by": "label",
+   "sim_folder": "012",
+   "run_id": "b2_dryrun_sept_20261203_182839",
+   "trial": 6,
+   "attempt": "attempt_01"
+  }
+ ],
+ "notes": ""
+}

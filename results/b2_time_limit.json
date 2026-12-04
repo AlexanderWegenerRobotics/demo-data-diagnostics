@@ -1,0 +1,853 @@
+{
+ "experiment": "b2_time_limit",
+ "date": "2026-12-02",
+ "git": "d268942-dirty",
+ "config": {
+  "root": "C:/Users/ceti/Documents/05_data/teleop-sorting_v2/avatar",
+  "split": "../teleop-policy/data/splits_v3/train.txt",
+  "factor": 1.5,
+  "duration": "first to last engaged frame (state 4, either arm)",
+  "limit_from": "outcome == success"
+ },
+ "metrics": {
+  "n_episodes": 138,
+  "n_success": 130,
+  "median_engaged_s_success": 34.0,
+  "median_engaged_s_success_partial": 34.03,
+  "p90_engaged_s_success": 41.9,
+  "max_engaged_s_success": 68.95,
+  "median_recorded_s_success": 34.85,
+  "time_limit_s": 51.0
+ },
+ "per_item": [
+  {
+   "episode_id": "000",
+   "engaged_s": 34.6,
+   "recorded_s": 57.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "001",
+   "engaged_s": 43.6,
+   "recorded_s": 68.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "002",
+   "engaged_s": 39.85,
+   "recorded_s": 64.9,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "003",
+   "engaged_s": 40.900000000000006,
+   "recorded_s": 40.900000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "004",
+   "engaged_s": 34.0,
+   "recorded_s": 51.95,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "006",
+   "engaged_s": 34.900000000000006,
+   "recorded_s": 34.900000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "007",
+   "engaged_s": 33.75,
+   "recorded_s": 33.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "010",
+   "engaged_s": 68.2,
+   "recorded_s": 68.2,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "012",
+   "engaged_s": 38.300000000000004,
+   "recorded_s": 38.800000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "014",
+   "engaged_s": 58.35,
+   "recorded_s": 58.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "015",
+   "engaged_s": 41.900000000000006,
+   "recorded_s": 41.900000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "017",
+   "engaged_s": 43.150000000000006,
+   "recorded_s": 43.150000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "018",
+   "engaged_s": 40.0,
+   "recorded_s": 40.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "021",
+   "engaged_s": 37.5,
+   "recorded_s": 37.5,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "022",
+   "engaged_s": 34.550000000000004,
+   "recorded_s": 35.050000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "023",
+   "engaged_s": 38.35,
+   "recorded_s": 38.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "024",
+   "engaged_s": 37.400000000000006,
+   "recorded_s": 37.400000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "026",
+   "engaged_s": 36.1,
+   "recorded_s": 36.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "027",
+   "engaged_s": 39.400000000000006,
+   "recorded_s": 97.65,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "028",
+   "engaged_s": 40.550000000000004,
+   "recorded_s": 40.550000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "029",
+   "engaged_s": 34.050000000000004,
+   "recorded_s": 34.550000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "030",
+   "engaged_s": 35.050000000000004,
+   "recorded_s": 35.45,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "031",
+   "engaged_s": 56.95,
+   "recorded_s": 56.95,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "032",
+   "engaged_s": 33.15,
+   "recorded_s": 33.15,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "033",
+   "engaged_s": 36.900000000000006,
+   "recorded_s": 36.900000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "034",
+   "engaged_s": 41.0,
+   "recorded_s": 41.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "035",
+   "engaged_s": 41.900000000000006,
+   "recorded_s": 43.2,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "036",
+   "engaged_s": 39.300000000000004,
+   "recorded_s": 40.300000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "038",
+   "engaged_s": 38.650000000000006,
+   "recorded_s": 39.7,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "039",
+   "engaged_s": 33.550000000000004,
+   "recorded_s": 33.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "040",
+   "engaged_s": 45.800000000000004,
+   "recorded_s": 45.800000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "041",
+   "engaged_s": 68.95,
+   "recorded_s": 68.95,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "042",
+   "engaged_s": 42.400000000000006,
+   "recorded_s": 42.550000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "043",
+   "engaged_s": 39.1,
+   "recorded_s": 39.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "044",
+   "engaged_s": 38.0,
+   "recorded_s": 38.0,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "045",
+   "engaged_s": 37.85,
+   "recorded_s": 37.85,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "046",
+   "engaged_s": 35.0,
+   "recorded_s": 35.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "047",
+   "engaged_s": 33.4,
+   "recorded_s": 33.4,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "048",
+   "engaged_s": 32.15,
+   "recorded_s": 32.15,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "049",
+   "engaged_s": 43.45,
+   "recorded_s": 43.45,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "050",
+   "engaged_s": 39.1,
+   "recorded_s": 39.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "052",
+   "engaged_s": 37.75,
+   "recorded_s": 37.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "055",
+   "engaged_s": 40.25,
+   "recorded_s": 63.650000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "056",
+   "engaged_s": 45.150000000000006,
+   "recorded_s": 45.150000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "057",
+   "engaged_s": 37.0,
+   "recorded_s": 37.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "058",
+   "engaged_s": 32.35,
+   "recorded_s": 32.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "059",
+   "engaged_s": 30.150000000000002,
+   "recorded_s": 30.450000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "060",
+   "engaged_s": 35.150000000000006,
+   "recorded_s": 35.150000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "061",
+   "engaged_s": 29.1,
+   "recorded_s": 29.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "062",
+   "engaged_s": 29.85,
+   "recorded_s": 29.85,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "063",
+   "engaged_s": 30.35,
+   "recorded_s": 31.05,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "064",
+   "engaged_s": 31.650000000000002,
+   "recorded_s": 31.650000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "068",
+   "engaged_s": 52.050000000000004,
+   "recorded_s": 52.050000000000004,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "069",
+   "engaged_s": 28.650000000000002,
+   "recorded_s": 28.650000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "070",
+   "engaged_s": 51.650000000000006,
+   "recorded_s": 51.650000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "071",
+   "engaged_s": 29.150000000000002,
+   "recorded_s": 29.150000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "072",
+   "engaged_s": 39.650000000000006,
+   "recorded_s": 39.650000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "073",
+   "engaged_s": 28.6,
+   "recorded_s": 28.6,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "075",
+   "engaged_s": 27.55,
+   "recorded_s": 27.6,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "077",
+   "engaged_s": 34.0,
+   "recorded_s": 34.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "078",
+   "engaged_s": 38.300000000000004,
+   "recorded_s": 38.300000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "079",
+   "engaged_s": 31.000000000000004,
+   "recorded_s": 31.000000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "080",
+   "engaged_s": 30.900000000000002,
+   "recorded_s": 30.900000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "081",
+   "engaged_s": 41.85,
+   "recorded_s": 59.7,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "082",
+   "engaged_s": 36.300000000000004,
+   "recorded_s": 36.45,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "083",
+   "engaged_s": 38.650000000000006,
+   "recorded_s": 38.650000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "084",
+   "engaged_s": 36.150000000000006,
+   "recorded_s": 36.650000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "085",
+   "engaged_s": 35.300000000000004,
+   "recorded_s": 35.300000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "087",
+   "engaged_s": 34.2,
+   "recorded_s": 34.2,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "088",
+   "engaged_s": 39.25,
+   "recorded_s": 39.25,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "093",
+   "engaged_s": 41.7,
+   "recorded_s": 41.7,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "096",
+   "engaged_s": 36.75,
+   "recorded_s": 38.300000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "097",
+   "engaged_s": 34.5,
+   "recorded_s": 34.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "099",
+   "engaged_s": 33.5,
+   "recorded_s": 33.5,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "100",
+   "engaged_s": 33.75,
+   "recorded_s": 33.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "101",
+   "engaged_s": 32.300000000000004,
+   "recorded_s": 32.95,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "104",
+   "engaged_s": 37.900000000000006,
+   "recorded_s": 37.900000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "105",
+   "engaged_s": 31.950000000000003,
+   "recorded_s": 31.950000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "106",
+   "engaged_s": 33.45,
+   "recorded_s": 34.800000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "107",
+   "engaged_s": 37.6,
+   "recorded_s": 37.6,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "108",
+   "engaged_s": 47.0,
+   "recorded_s": 47.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "109",
+   "engaged_s": 27.5,
+   "recorded_s": 29.1,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "111",
+   "engaged_s": 33.1,
+   "recorded_s": 33.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "112",
+   "engaged_s": 34.900000000000006,
+   "recorded_s": 34.900000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "113",
+   "engaged_s": 28.85,
+   "recorded_s": 29.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "114",
+   "engaged_s": 36.25,
+   "recorded_s": 36.25,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "115",
+   "engaged_s": 39.85,
+   "recorded_s": 39.85,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "116",
+   "engaged_s": 27.8,
+   "recorded_s": 27.8,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "118",
+   "engaged_s": 33.5,
+   "recorded_s": 33.95,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "120",
+   "engaged_s": 34.300000000000004,
+   "recorded_s": 35.400000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "121",
+   "engaged_s": 32.9,
+   "recorded_s": 32.9,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "122",
+   "engaged_s": 30.3,
+   "recorded_s": 30.55,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "124",
+   "engaged_s": 35.85,
+   "recorded_s": 35.85,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "125",
+   "engaged_s": 35.550000000000004,
+   "recorded_s": 35.550000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "126",
+   "engaged_s": 32.1,
+   "recorded_s": 55.650000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "127",
+   "engaged_s": 29.35,
+   "recorded_s": 29.500000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "128",
+   "engaged_s": 31.000000000000004,
+   "recorded_s": 31.3,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "129",
+   "engaged_s": 32.25,
+   "recorded_s": 32.25,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "130",
+   "engaged_s": 28.1,
+   "recorded_s": 28.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "131",
+   "engaged_s": 30.1,
+   "recorded_s": 30.450000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "132",
+   "engaged_s": 35.0,
+   "recorded_s": 35.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "133",
+   "engaged_s": 37.150000000000006,
+   "recorded_s": 37.150000000000006,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "134",
+   "engaged_s": 29.3,
+   "recorded_s": 29.3,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "135",
+   "engaged_s": 30.35,
+   "recorded_s": 30.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "136",
+   "engaged_s": 28.650000000000002,
+   "recorded_s": 29.150000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "137",
+   "engaged_s": 28.1,
+   "recorded_s": 28.1,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "138",
+   "engaged_s": 31.900000000000002,
+   "recorded_s": 33.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "139",
+   "engaged_s": 47.95,
+   "recorded_s": 48.0,
+   "outcome": "partial"
+  },
+  {
+   "episode_id": "140",
+   "engaged_s": 28.0,
+   "recorded_s": 28.0,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "141",
+   "engaged_s": 31.650000000000002,
+   "recorded_s": 31.650000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "143",
+   "engaged_s": 42.300000000000004,
+   "recorded_s": 43.2,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "144",
+   "engaged_s": 33.2,
+   "recorded_s": 71.65,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "145",
+   "engaged_s": 28.900000000000002,
+   "recorded_s": 29.450000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "146",
+   "engaged_s": 33.35,
+   "recorded_s": 34.5,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "148",
+   "engaged_s": 30.700000000000003,
+   "recorded_s": 30.700000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "150",
+   "engaged_s": 32.15,
+   "recorded_s": 32.15,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "151",
+   "engaged_s": 27.200000000000003,
+   "recorded_s": 27.55,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "152",
+   "engaged_s": 29.8,
+   "recorded_s": 30.450000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "154",
+   "engaged_s": 33.65,
+   "recorded_s": 33.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "155",
+   "engaged_s": 27.55,
+   "recorded_s": 28.700000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "157",
+   "engaged_s": 30.950000000000003,
+   "recorded_s": 31.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "158",
+   "engaged_s": 28.400000000000002,
+   "recorded_s": 29.200000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "159",
+   "engaged_s": 30.85,
+   "recorded_s": 31.150000000000002,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "160",
+   "engaged_s": 29.55,
+   "recorded_s": 30.500000000000004,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "161",
+   "engaged_s": 31.250000000000004,
+   "recorded_s": 31.450000000000003,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "162",
+   "engaged_s": 29.1,
+   "recorded_s": 29.1,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "163",
+   "engaged_s": 37.050000000000004,
+   "recorded_s": 37.75,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "164",
+   "engaged_s": 28.25,
+   "recorded_s": 28.25,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "165",
+   "engaged_s": 33.5,
+   "recorded_s": 33.7,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "167",
+   "engaged_s": 27.0,
+   "recorded_s": 27.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "168",
+   "engaged_s": 33.1,
+   "recorded_s": 33.15,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "169",
+   "engaged_s": 26.6,
+   "recorded_s": 26.6,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "170",
+   "engaged_s": 29.35,
+   "recorded_s": 29.8,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "172",
+   "engaged_s": 35.35,
+   "recorded_s": 35.35,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "173",
+   "engaged_s": 27.1,
+   "recorded_s": 27.8,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "175",
+   "engaged_s": 31.8,
+   "recorded_s": 32.5,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "176",
+   "engaged_s": 32.5,
+   "recorded_s": 32.5,
+   "outcome": "success"
+  },
+  {
+   "episode_id": "178",
+   "engaged_s": 28.150000000000002,
+   "recorded_s": 28.200000000000003,
+   "outcome": "success"
+  }
+ ],
+ "notes": ""
+}
