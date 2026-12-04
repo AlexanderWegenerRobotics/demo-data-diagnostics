@@ -47,13 +47,17 @@ def yaw_quat_wxyz(yaw: float) -> np.ndarray:
     return np.array([np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2)])
 
 
-def place_object(env, object_name: str, x: float, y: float, yaw: float, z: float | None = None) -> dict:
-    """Overwrite the object's free joint after a reset and return the observation of the new state."""
+def place_object(env, object_name: str, x: float, y: float, yaw: float | None = None, z: float | None = None) -> dict:
+    """Overwrite the object's free joint after a reset and return the observation of the new state.
+
+    z and the orientation keep the values of the seeded reset unless given (yaw=None keeps the sampled yaw).
+    """
     inner = env.env
     obj = next(o for o in inner.objects if o.name == object_name)
     qpos = np.array(inner.sim.data.get_joint_qpos(obj.joints[0]), float)
     pos = np.array([x, y, qpos[2] if z is None else z])
-    inner.sim.data.set_joint_qpos(obj.joints[0], np.concatenate([pos, yaw_quat_wxyz(yaw)]))
+    quat = qpos[3:7] if yaw is None else yaw_quat_wxyz(yaw)
+    inner.sim.data.set_joint_qpos(obj.joints[0], np.concatenate([pos, quat]))
     inner.sim.data.set_joint_qvel(obj.joints[0], np.zeros(6))
     inner.sim.forward()
     return env.reset_to({"states": np.array(inner.sim.get_state().flatten())})
@@ -68,8 +72,8 @@ def object_pose(env, object_name: str) -> np.ndarray:
     return np.array([p[0], p[1], p[2], yaw])
 
 
-def rollout(m: Loaded, seed: int, place: tuple[str, float, float, float] | None = None) -> dict:
-    """One episode. `place` = (object_name, x, y, yaw) overrides the object pose after the seeded reset."""
+def rollout(m: Loaded, seed: int, place: tuple | None = None) -> dict:
+    """One episode. `place` = (object_name, x, y[, yaw]) overrides the object pose after the seeded reset."""
     _seed(seed)
     m.policy.start_episode()
     obs = m.env.reset()
