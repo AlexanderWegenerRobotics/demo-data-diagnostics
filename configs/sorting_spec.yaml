@@ -41,3 +41,8 @@ phases:
   - {name: ">15 cm", lo: 0.15, hi: .inf}
   closed_label: closed
   none_label: no parcel
+task_progress:
+  bins: [bin_1, bin_2]
+  bin_radius: 0.1
+  end_offset_s: 0.5
+  color_bin_attr: color_bin_mapping
