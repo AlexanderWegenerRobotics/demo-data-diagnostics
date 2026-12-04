@@ -1,0 +1,210 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+
+\graphicspath{{figures/}}
+
+% Placeholder marker. Every \placeholder{} must be gone before submission.
+\newcommand{\placeholder}[1]{\textbf{[PLACEHOLDER: #1]}}
+\newcommand{\placeholderfig}[1]{\fbox{\parbox[c][3.2cm][c]{0.92\columnwidth}{\centering\textbf{[PLACEHOLDER FIGURE]}\\ #1}}}
+
+\begin{document}
+
+\title{When to Stop Collecting:\\Quality and Coverage Diagnostics for Teleoperated Demonstration Data}
+
+\author{\IEEEauthorblockN{Alexander Wegener}
+\IEEEauthorblockA{ENG EC518 Robot Learning, Final Project Report\\
+Email: wegener@bu.edu}}
+
+\maketitle
+
+% ---------------------------------------------------------------
+\begin{abstract}
+Imitation learning policies are trained on teleoperated demonstrations, and collecting them is the dominant cost of the pipeline. Whether a dataset is sufficient is usually judged by training a policy and evaluating it. This report studies three offline diagnostics that act on the dataset and a declared task specification before the target policy is trained: a policy-free quality score per demonstration, a density-based coverage map over the task specification, and a sufficiency signal for placing the next collection batch. On RoboMimic multi-human data, a score built from four trajectory features (duration, path-length ratio, pauses, velocity reversals) ranks demonstrations by operator skill tier with Spearman $\rho=0.73$ on Can and $\rho=0.69$ on Square, using identical features. Filtering the Square dataset from 300 to 200 demonstrations by this score, by random choice, or by the operator labels themselves yields the same BC-RNN success within seed noise, while the scaling curve still rises at 300 demonstrations; in this data-limited regime the score is useful for flagging, not for discarding. On 208 teleoperated episodes from a MuJoCo simulation of a Franka arm, the coverage density detects a planted bias in the spawn distribution, and a phase-resolved analysis shows that the policy's grasp errors are not a coverage problem: the grasp phase is among the densest phases of the data. \placeholder{one sentence each on the planted-gap result (C3R) and targeted-vs-random selection (D1R).}
+\end{abstract}
+
+% ---------------------------------------------------------------
+\section{Introduction}
+Diffusion Policy \cite{chi2023diffusion} and ACT \cite{zhao2023act} learn tabletop manipulation from a few hundred teleoperated episodes. More data generally helps \cite{lin2024scaling}, but data costs operator time, and demonstration quality varies across operators and sessions \cite{mandlekar2021robomimic}. The usual way to decide whether a dataset is sufficient is to train a policy, evaluate it, identify the conditions under which it fails, and collect more data there. Each iteration of that loop costs a training run and an evaluation sweep.
+
+This project asks how much of that decision can be made offline. Three failure modes recur in practice: low-quality demonstrations enter the dataset unnoticed, the data is dense in one part of the task and absent elsewhere, and there is no principled criterion for stopping. These are treated as three separate diagnostics with separate estimators (Fig.~\ref{fig:pipeline}). Quality is a property of a single demonstration. Coverage is breadth: whether the dataset has support over the task specification, which can be answered from the data alone. Sufficiency is depth: whether more data in an already covered region would still improve the policy, which needs a policy-side signal.
+
+The contributions are findings, including negative ones:
+\begin{itemize}
+\item A policy-free quality score from four trajectory features recovers operator skill tiers on two RoboMimic tasks with the same features ($\rho=0.73$, $0.69$). Jerk and gripper toggles carry no tier signal.
+\item Filtering by this score, by random choice, or by the operator labels does not change BC-RNN success on Square-MH. The scaling curve has no plateau at 300 demonstrations, so quantity dominates selection in this regime.
+\item On teleoperated simulation data, outcome labels record task completion, not demonstration quality, and cannot validate a quality score.
+\item A kNN density over the task specification detects a planted bias in the spawn distribution of existing teleoperated episodes without retraining.
+\item The grasp-phase errors of an ACT policy coincide with the densest part of the data, not the sparsest. The failure is one of precision (sufficiency), not coverage, which supports keeping the two diagnostics separate.
+\item \placeholder{C3R: whether spawn density predicts the success drop in a planted gap on Can-PH.}
+\item \placeholder{D1R: whether 50 demonstrations chosen by density beat 50 random ones from the same pool.}
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{pipeline.png}
+\caption{Pipeline. The dataset and a task specification (distribution over initial conditions) enter three offline diagnostics. No target policy is trained to produce the outputs.}
+\label{fig:pipeline}
+\end{figure*}
+
+% ---------------------------------------------------------------
+\section{Related Work}
+Demo-SCORE \cite{chen2025demoscore} rolls out a trained policy and uses the outcomes to classify and filter demonstrations. CUPID \cite{agia2025cupid} estimates each demonstration's influence on policy return with influence functions and curates by it. SCIZOR \cite{zhang2025scizor} curates at the state-action level with a self-supervised progress predictor and deduplication. Hejna et al.\ \cite{hejna2025mi} rank demonstrations by mutual-information estimates on VAE embeddings without the task policy. All four address quality, and three of them require a trained policy. None reports where the task specification is under-covered or when collection can stop. Lin et al.\ \cite{lin2024scaling} show power-law returns on object and environment diversity, which frames the sufficiency question. ThriftyDAgger \cite{hoque2021thriftydagger} and active fine-tuning \cite{bagatella2024active} use novelty and uncertainty to decide when to query a human, but online, during execution. The present work moves that decision offline and separates it into coverage and sufficiency.
+
+% ---------------------------------------------------------------
+\section{Method}
+
+\subsection{Quality score}
+Every feature is computed from the end-effector trajectory and gripper signal, so it is available the moment an episode ends and requires no policy. The features are episode duration, end-effector path length, path-length ratio (path length over straight-line start-to-goal distance), number of pauses, number of velocity reversals, mean jerk, and number of gripper toggles. A pause is a dwell: the end effector moves less than 1\,cm within 0.5\,s. A threshold on speed was rejected because per-step jitter fragments slow segments into many short pauses.
+
+Each feature is transformed by $\log(1+x)$, standardized across the dataset, and averaged with equal weight. Higher scores indicate lower quality. The score used downstream averages four features: duration, path-length ratio, pauses, and reversals. The full seven-feature score is reported as a baseline. A learned alternative, multinomial logistic regression evaluated with leave-one-operator-out cross-validation, is reported for completeness.
+
+\subsection{Coverage}
+The task specification is a distribution over initial conditions, here the spawn ranges of the objects, with exclusion zones where objects cannot be placed. Coverage is a density of the dataset over this space. For a query $q$ (a grid cell or a sample from the specification), the density is the inverse distance to the $k$-th nearest training spawn, with dimensions scaled by the specification widths and yaw wrapped by the object's rotational symmetry. Densities of training spawns are computed leave-one-out, since otherwise each point is its own nearest neighbour.
+
+A query is labelled uncovered if its density falls below the 10th percentile of the dataset's own leave-one-out densities. The threshold is relative and is recomputed for every dataset; no absolute value is carried between datasets. Queries inside exclusion zones are labelled excluded, not uncovered.
+
+A second density operates on trajectory states rather than initial conditions: the pose of the nearest object relative to the end effector, its relative yaw, and the gripper opening, per arm. Densities along an episode are computed leave-one-episode-out. Frames in which an arm is idle (less than 1\,cm of motion within 2\,s) are excluded. \placeholder{C2: VAE latent density over observation-action windows as the task-agnostic variant, if it lands.}
+
+\subsection{Sufficiency}
+Coverage answers whether data exists near a condition; sufficiency asks whether more data there would still help. Two instruments are used. The first is a data-scaling curve on random subsets, which states what an additional batch of random demonstrations is worth on average. The second is pool-based selection: a held-out pool of demonstrations stands in for data that could be collected, and a fixed budget is drawn from it either greedily by lowest density under the current training set, recomputing after each pick, or uniformly at random. \placeholder{D1R: final selection rule and whether a proxy-ensemble variant was run.}
+
+\subsection{Coverage versus sufficiency}\label{sec:covsuff}
+A region can be covered and still be insufficient: the data has support there, but the behaviour required is precise enough that more examples keep improving the policy. Conversely, a policy may fail in a covered region for reasons no amount of nearby data addresses. The per-region output therefore has three labels: uncovered (density below threshold), covered but thin (density above threshold, policy-side signal indicates gain from more data), and saturated.
+
+% ---------------------------------------------------------------
+\section{Experimental Setup}
+
+\subsection{RoboMimic and robosuite}
+Quality and filtering experiments use RoboMimic multi-human (MH) low-dimensional datasets, version 1.5 \cite{mandlekar2021robomimic}: Can-MH and Square-MH, 300 demonstrations each from six operators labelled in three skill tiers (better, okay, worse), 50 per operator. The policy is robomimic's BC-RNN with the published low-dimensional MH settings (RNN size 400, five-mode GMM head, sequence length 10, learning rate $10^{-4}$, batch size 100), trained for 2000 epochs of 100 steps. Success is measured in robosuite \cite{zhu2020robosuite} with 50 rollouts of horizon 500 every 50 epochs. Three summaries are reported: best (maximum over the 40 evaluations, the robomimic protocol, optimistic), last (epoch 2000), and last5 (mean of the final five evaluations, the steadier number). Software: robomimic 0.5.0, robosuite 1.5.1, MuJoCo pinned to 3.2.6. Training ran on the BU Shared Computing Cluster, on GPU nodes where available and otherwise on CPU nodes with identical settings.
+
+Filtering conditions on Square-MH, each with three seeds: all 300 demonstrations; the 200 best by the four-feature score; the 200 worst; 200 random (subset seed equal to training seed); and a label oracle that keeps the better and okay tiers (200). The scaling curve uses nested random subsets of 30, 75, and 150 demonstrations with two seeds; the 300-demonstration point is the ``all'' condition.
+
+Planted-gap and pool-selection experiments use Can-PH (200 proficient demonstrations), so that success drops can be attributed to coverage rather than quality. The specification is robosuite's placement range shrunk by the can's radius: $x\in[-0.02,0.22]$\,m, $y\in[-0.42,-0.08]$\,m. The dataset is split at the median initial $y$ ($-0.260$\,m) into a 100-demonstration training set ($y$ above the median) and a 100-demonstration pool. Policies are trained for 1000 epochs and the last checkpoint is evaluated, because selecting the best checkpoint by training-time rollouts would select on the full spawn range and leak the gap. Evaluation places the can on a $6\times6$ grid over the specification after a seeded reset. \placeholder{C3R: rollouts per cell, seeds, final run list.}
+
+\subsection{Teleoperated simulation data}
+The second data source is 208 episodes of a parcel-sorting task recorded by VR teleoperation in a MuJoCo simulation of a bimanual Franka setup. Each episode spawns four parcels (6$\times$6\,cm footprint, yaw symmetric under $90^\circ$ rotation) uniformly in $x\in[0.45,0.78]$\,m, $y\in[-0.30,0.30]$\,m, outside circular exclusion zones of radius 0.20\,m around two bins. Spawn poses are logged per episode. The training split of an existing ACT policy (160 episodes, 640 parcel spawns) is the coverage reference. These data are used offline only. Closed-loop evaluation in this simulator was not possible: the simulator changed after recording (Section~\ref{sec:limits}).
+
+% ---------------------------------------------------------------
+\section{Results}
+
+\subsection{RQ1: Quality without a policy}
+
+\textbf{Agreement with operator tiers.} On Can-MH the four-feature score correlates with operator tier at $\rho=0.73$ ($p=10^{-50}$, $n=300$) and separates the better from the worse tier with AUC 0.98 (Fig.~\ref{fig:a1}). % results/a1_quality_vs_tiers.json: metrics.spearman_score_vs_tier, auc_better_vs_worse.heuristic (4-feature subset recorded in A1_results; JSON spearman_score_vs_tier = 0.727)
+The seven-feature score reaches $\rho=0.64$ and AUC 0.92; the learned ranker only $\rho=0.13$. % results/a1_quality_vs_tiers.json: spearman_score_all7_vs_tier, auc_better_vs_worse.heuristic_all7, spearman_learned_vs_tier
+The signal lies in time and hesitation: duration ($\rho=0.72$), path-length ratio ($0.65$), pauses ($0.56$), and reversals ($0.54$). Mean jerk ($-0.09$) and gripper toggles ($-0.05$) carry none. % results/a1_quality_vs_tiers.json: per_feature_spearman_vs_tier
+Worse operators are slower and hesitate more, but they are not jerkier, and every operator toggles the gripper about three times. Of the 100 better-tier demonstrations, 68 fall in the best third of the score and 3 in the worst; of the worse tier, 73 fall in the worst third and none in the best. % planning/results/A1_results.md, tercile table (from a1_quality_vs_tiers.json per_item)
+
+The learned ranker fails because six operators leave a single training operator per held-out tier, so the model fits operator habits rather than tiers. The tiers themselves are not cleanly ordered per operator: one okay-tier operator is faster on average (7.4\,s) than one better-tier operator (8.2\,s). % A1_results.md per-operator table
+
+The four-feature subset was chosen on Can-MH. Square-MH serves as the out-of-sample check. With unchanged features, the score reaches $\rho=0.69$ ($p=2\cdot10^{-43}$) and AUC 0.945; the seven-feature score $\rho=0.68$ and AUC 0.948. % results/a2_quality_square.json: spearman_score_vs_tier, spearman_score_all7_vs_tier, auc_better_vs_worse
+Jerk and gripper toggles again show $\rho=0.00$, and the learned ranker inverts ($\rho=-0.28$). % results/a2_quality_square.json: per_feature_spearman_vs_tier, spearman_learned_vs_tier
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{a1_quality_vs_tiers.png}
+\caption{Trajectory features by operator tier on Can-MH ($n=300$). Duration, path-length ratio, pauses, and reversals increase from better to worse operators; jerk and gripper toggles do not. Bottom row: seven-feature score, four-feature score (used downstream), and the learned leave-one-operator-out score.}
+\label{fig:a1}
+\end{figure*}
+
+\textbf{Filtering.} Table~\ref{tab:a2} and Fig.~\ref{fig:a2} show BC-RNN success on Square-MH. No 200-demonstration subset outperforms another, and none outperforms all 300. The score-best set differs from the random set by $+0.04$ in best and last5 success, and from the label oracle by $-0.01$. % results/a2_filtering_square.json: metrics.comparisons.score_top200_minus_random200, score_top200_minus_tier_oracle200
+All differences lie within the spread over seeds (standard deviation 0.04--0.12). Even removing the worse-tier operators entirely does not help. The score-best set is not a copy of the oracle: it retains 34 worse-tier demonstrations and drops 30 okay-tier ones. % results/a2_masks_square.json (tier composition: top200 96/70/34, oracle 100/100/0)
+
+\begin{table}[t]
+\centering
+\caption{BC-RNN success on Square-MH, mean $\pm$ std over seeds}
+\label{tab:a2}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & $n$ & seeds & best & last5 \\
+\midrule
+all & 300 & 3 & 0.55 $\pm$ 0.09 & 0.37 $\pm$ 0.01 \\
+score best & 200 & 3 & 0.53 $\pm$ 0.04 & 0.35 $\pm$ 0.04 \\
+score worst & 200 & 3 & 0.55 $\pm$ 0.08 & 0.35 $\pm$ 0.08 \\
+random & 200 & 3 & 0.49 $\pm$ 0.12 & 0.31 $\pm$ 0.11 \\
+tier oracle & 200 & 3 & 0.55 $\pm$ 0.09 & 0.35 $\pm$ 0.09 \\
+\midrule
+random & 30 & 2 & 0.07 $\pm$ 0.04 & 0.02 $\pm$ 0.01 \\
+random & 75 & 2 & 0.28 $\pm$ 0.03 & 0.12 $\pm$ 0.03 \\
+random & 150 & 2 & 0.37 $\pm$ 0.16 & 0.21 $\pm$ 0.04 \\
+\bottomrule
+\end{tabular}
+% results/a2_filtering_square.json: metrics.per_condition.*.best_success, last5_mean_success (git 59a1fe2, branch a2-filtering-square d34c243)
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{a2_filtering_square.png}\\[2pt]
+\includegraphics[width=0.85\columnwidth]{a2_scaling_square.png}
+\caption{Square-MH, BC-RNN. Top: filtering 300 to 200 demonstrations by the quality score, at random, or by operator labels. Bottom: success over random subsets of increasing size; no plateau at 300.}
+\label{fig:a2}
+\end{figure}
+
+\textbf{Scaling.} Success keeps rising up to the full dataset. In last5 success the curve reads 0.02, 0.12, 0.21, and 0.37 at 30, 75, 150, and 300 demonstrations, roughly linear in the logarithm of dataset size. % results/a2_filtering_square.json: scale_10/25/50 and all, last5_mean_success
+BC-RNN on Square-MH is therefore data-limited. In this regime, removing a third of the data costs about as much as the quality gained, regardless of which third is removed. This agrees with robomimic's own finding that multi-human data helps despite the worse operators \cite{mandlekar2021robomimic}.
+
+\textbf{Interpretation.} A policy-free score ranks demonstrations by operator skill as well as the labels do, immediately after each episode. It does not improve the policy by discarding data when the policy is data-limited. Its practical use is flagging: identifying operators or sessions for review and deciding which demonstrations to re-record first.
+
+\placeholder{A2 re-evaluation: best and last checkpoints of every run with 200 rollouts on shared seeds 100000--100199, paired bootstrap over initial states (results/a2\_reeval\_square.json). Replace or confirm Table~\ref{tab:a2}.}
+
+\textbf{Teleoperated data.} On the 208 teleoperated sorting episodes the only available labels are outcomes (success, partial, failure). These labels record completion rather than quality: failed episodes are aborted early, so they are short and score as high quality by construction. Between successful and partial episodes, the four-feature score reaches AUC 0.66 and a per-parcel-normalized variant 0.75, with only 10 partial episodes. % TODO verify: results/a5_*.json not yet on main (A5_results.md, 2026-12-03)
+Outcome labels are not quality labels, and the multi-human tiers remain the evidence for RQ1. \placeholder{A5b: blind hand ratings of about 40 teleoperated episodes vs.\ the score, if done.}
+
+\subsection{RQ2: Coverage}
+
+\textbf{Spawn coverage of the teleoperated data.} Within the feasible specification the 640 training spawns are indistinguishable from a uniform sample: median nearest-neighbour distance 16.3\,mm against 15.8\,mm for uniform, and coefficient of variation of counts over a $5\times5$ grid 0.57 against 0.59 (Fig.~\ref{fig:c1}). % results/c1_knn_coverage.json
+With a 10th-percentile threshold, 8.8\% of 2000 feasible samples fall below it, which is the expected rate for uniform data. The single grid cell labelled uncovered changes between the training split and the full set of 208 episodes. % results/c1_knn_coverage.json; C1_results.md
+On uniform data a relative threshold marks a fixed fraction of space by construction, and the label carries no information. The only region without data is the ring around the bin exclusion zones, which random spawning never visits. The diagnostic's job on such data is to show this boundary, not to find holes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{c1_knn_coverage.png}
+\caption{Spawn density of the teleoperated sorting data over the task specification. Spawns are uniform inside the feasible region; the bin exclusion zones are the only region without data.}
+\label{fig:c1}
+\end{figure}
+
+\textbf{Planted bias.} To test detection without retraining, the episodes were subset into deliberately biased sets that remove one region of the specification, and the density of each subset was evaluated on queries from the removed and the retained region. For a subset biased in parcel yaw, the density separates removed from retained queries with AUC 0.89, against 0.44 for a random subset of the same size. For a subset biased in $x$ the AUC is 0.71. % TODO verify: results/c4_planted_bias.json not yet on main (C4_results.md, 2026-12-02); add subset sizes and recall/false-alarm at the 10th-percentile threshold
+The density detects a planted bias, more reliably along yaw than along $x$. \placeholder{C4 figure: density difference full minus subset; subset sizes; recall and false-alarm rate per subset.}
+
+\textbf{Phase-resolved density and policy error.} During ACT training on this data, errors were observed to concentrate in the grasp phase. The working hypothesis was that grasp configurations are spread over all spawn poses and yaws, so the grasp phase would be the sparsest part of the data and the policy would fail there for lack of coverage. The hypothesis is rejected. The grasp phase is among the densest open-gripper phases of the trajectory-state density, and the ACT per-phase error is lowest there, not highest. % TODO verify: results/c4_phase_density.json not yet on main; numbers from a September checkpoint on the old 63/16 split, rerun on relpos_v3 pending
+The observed grasp failures are a matter of precision in a well-covered region. In the terms of Section~\ref{sec:covsuff} the region is covered but thin: a sufficiency problem, not a coverage problem. This is the distinction between the two diagnostics appearing in real data. \placeholder{C4 (i) rerun with the current checkpoint and v4 split; phase figure with density and error over normalized episode time; Spearman $\rho$ with $n$.}
+
+\placeholderfig{C4: state density (median, IQR) and ACT per-phase error over normalized episode time, phase boundaries marked (results/c4\_phase\_density.png).}
+
+\textbf{Planted gap in Can-PH.} \placeholder{C3R. Success over the $6\times6$ grid for gap-trained vs.\ full-data policies; spawn density of the gap-trained set on the same grid; whether density predicts the success drop (correlation, and success inside vs.\ outside the gap); calibration of the 10th-percentile threshold against measured success. Figure: results/c3r\_*.png.}
+
+\placeholderfig{C3R: success map and density map over the Can-PH grid.}
+
+% ---------------------------------------------------------------
+\subsection{RQ3: Sufficiency and targeted selection}
+\placeholder{D1R. 50 demonstrations chosen from the 100-demonstration pool by density vs.\ 50 random, each added to the gap training set, two seeds; success overall, in the former gap, and outside it; fraction of selected demonstrations inside the gap; density maps before and after selection. Reference: the scaling curve (Fig.~\ref{fig:a2}) states what 50 additional random demonstrations are worth on average.}
+
+% ---------------------------------------------------------------
+\subsection{RQ4: Generality}
+The quality features and the coverage code run unchanged on three data sources: Can-MH, Square-MH, and the bimanual teleoperated sorting data. All three are read through one loader into a common episode format, and task knowledge enters only through the specification file. The quality score transfers from Can to Square with nearly the same correlation and the same uninformative features. On the teleoperated data the score cannot be validated with the labels available (RQ1). \placeholder{C2: VAE latent density vs.\ kNN density on the C4 subsets and grid queries (recall, false alarms), if done.}
+
+% ---------------------------------------------------------------
+\section{Limitations and Lessons}
+\label{sec:limits}
+\textbf{Simulator drift.} The teleoperation simulator changed after the data was recorded: lighting, an added scene light, and the arm controller, which moved one arm's home pose by 11\,cm. ACT policies trained on the recorded data sort none of 64 parcels in the current simulator, and an older copy of the simulator sorts only one to two of 32. Closed-loop coverage experiments therefore moved to robosuite. A dataset must pin the simulator version it was recorded with; a coverage diagnostic cannot rescue a policy whose environment has moved.
+
+\textbf{Absolute success.} BC-RNN on all 300 Square-MH demonstrations reaches 0.55 best success, below the published 0.86 for the same setting \cite{chi2023diffusion}. The likely cause is version skew between the v1.5 data and current robomimic, robosuite, and MuJoCo, plus the mix of GPU and CPU nodes. All conditions share the same setup, so comparisons between them remain fair.
+
+\textbf{Statistical power.} Three seeds for filtering and two for scaling and planted-gap runs leave standard deviations of 0.04--0.12, which is larger than any filtering effect observed. Training-time evaluations use 50 rollouts. \placeholder{update after the 200-rollout re-evaluation.}
+
+\textbf{Scope.} One policy class per environment (BC-RNN in robosuite, ACT for the teleoperated data), low-dimensional observations only, simulation only. The four-feature subset was selected on Can-MH; Square-MH is the only out-of-sample quality check. No influence-based reference such as CUPID was computed.
+
+\textbf{Beyond tabletop manipulation.} \placeholder{one paragraph: what coverage over a task specification means for humanoid and loco-manipulation data (terrain and command distributions, domain randomization ranges), and which parts of the pipeline carry over.}
+
+% ---------------------------------------------------------------
+\section{Conclusion}
+\placeholder{written last. Draft: a trajectory-only score recovers operator skill but does not improve a data-limited policy by filtering; density over the task specification detects planted bias and separates coverage failures from precision failures; C3R and D1R outcomes; when to stop collecting.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
