@@ -34,9 +34,24 @@ The VAE points the same way as kNN but is clearly weaker, so the report cannot c
 
 Order low → high, VAE: no parcel < 5–15 < grasp < reach < closed. kNN: no parcel < reach < 5–15 < grasp < closed. The IQRs overlap almost entirely for the VAE.
 
-## Why the VAE is weaker (my reading, not tested)
+## Follow-up: β sweep (2026-12-04, asked by Alex)
 
-- **The latent is pulled toward the prior.** With β = 1 the KL term pushes the encoder means toward an N(0, I) cloud, so density contrasts in latent space are compressed by design. That fits the flat phase profile. A smaller β or a plain autoencoder would probably keep more contrast, but tuning was out of scope.
+Same inputs, same evaluation, only β changed (β = 0 is effectively an autoencoder with noise). 43 VAEs each, ~110 s per sweep point. JSONs: `results/c2_vae_density_beta0.1.json`, `results/c2_vae_density_beta0.json`.
+
+| β | recon MSE/dim | AUC x bias (random) | AUC yaw bias (random) | false alarm x / yaw | phase order (low → high) | Spearman vs kNN (n=5) |
+|---|---|---|---|---|---|---|
+| 1 | 0.05 | 0.65 (0.54) | 0.57 (0.50) | 0.07 / 0.08 | no parcel < 5–15 < grasp < reach < closed | 0.7 |
+| 0.1 | 0.023 | 0.61 (0.57) | 0.58 (0.51) | 0.05 / 0.07 | no parcel < 5–15 < reach < grasp < closed | 0.9 |
+| 0 | 0.019 | 0.63 (0.59) | 0.59 (0.53) | 0.26 / 0.13 | no parcel < 5–15 < reach < grasp < closed | 0.9 |
+| kNN (C4) | – | 0.71 (0.53) | 0.89 (0.44) | 0.04 / 0.02 | no parcel < reach < 5–15 < grasp < closed | – |
+
+- **Bias detection does not improve with lower β.** The gap to the random controls is about the same or smaller (x: +0.11, +0.04, +0.04; yaw: +0.07, +0.07, +0.06), and β = 0 has many more false alarms. In every config the subset still beats all 20 controls. So the KL compression is not why the VAE misses the yaw bias; the input representation is the more likely cause (parcel yaw is 2 of 15 numbers per frame, and the EE pose dominates).
+- **The phase profile sharpens with lower β** (β = 0: closed 1.36, grasp 1.12, reach 0.91, 5–15 0.89, no parcel 0.73, relative to the mean) and gets closer to kNN. Both now put the grasp highest among open phases and closed highest overall. The only difference left is reach vs 5–15 cm, which are within 2% of each other in the VAE. So the β = 1 flattening was the KL term.
+- **For the report:** with β = 0.1 the learned latent reproduces the phase conclusion (grasp is not the minimum; it is the densest open phase), and it detects both planted biases at well below kNN's sensitivity. β = 1 stays the headline config (it is what the brief specified); the sweep is reported as a robustness check.
+
+## Why the VAE is weaker (updated after the β sweep)
+
+- **The latent is pulled toward the prior (confirmed for the phases only).** With β = 1 the KL term compresses density contrasts. Lowering β restores the phase contrast but does not improve bias detection (see the sweep above).
 - **Yaw is a small part of the input.** The parcel yaw enters as 2 of 15 numbers per frame, repeated over the 10-frame window. The spawn windows are only ~10% of the training set (×10 repeat), so the encoder spends little capacity on parcel yaw relative to the EE, and the yaw bias is the one it misses most. kNN on (x, y, yaw) gets yaw as one of three equally weighted dimensions.
 - **The input has more task-irrelevant variation.** It includes the full EE pose, so EE noise between episodes dilutes the parcel-pose signal that defines the bias.
 
@@ -59,9 +74,9 @@ Order low → high, VAE: no parcel < 5–15 < grasp < reach < closed. kNN: no pa
 
 - RQ4 / general-method claim: in its one sensible config the VAE detects both planted biases, consistently beating size-matched random subsets, but with less separation than the hand-picked (x, y, yaw) kNN, much less on yaw. Report it as "a learned latent recovers the direction of the bias, at lower sensitivity", not as equivalence.
 - The phase result does not depend on the state choice. Grasp is not the density minimum in either representation, and closed (carrying) is the densest. The finer open-phase ordering does depend on the representation.
-- Possible follow-up (not done, it is tuning): β ∈ {0.1, 0.01} or the KL dropped, and/or spawn windows weighted higher. It takes 3 minutes of GPU time per sweep point, so it is cheap if the planner wants it.
+- β sweep done (above). Remaining idea, not done: a spawn-only representation (parcel pose relative to the EE, without the EE pose), which would test the representation explanation for the weak yaw detection.
 
 ## Open questions for the planning chat
 
-1. Is "VAE detects the biases but weaker than kNN" enough for the RQ4 claim, or should the β follow-up run once (still one config change, ~5 min)?
+1. Is "VAE detects the biases but weaker than kNN; reproduces the phase conclusion at β ≤ 0.1" enough for the RQ4 claim?
 2. Should the report show the VAE phase profile at all, given how flat it is?
