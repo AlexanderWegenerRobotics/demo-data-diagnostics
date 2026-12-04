@@ -12,3 +12,11 @@ Date 2026-12-03. Files: `report/main.tex`, `report/refs.bib`, `report/figures/` 
 - C4 (ii) was briefed as recall/false-alarm; the task board reports AUCs (yaw 0.89 vs random 0.44, x 0.71). Report uses the AUCs; subset sizes and recall/false-alarm still needed.
 - A2 numbers taken from origin/a2-filtering-square (d34c243, JSON git 59a1fe2); merge it before C3R as planned.
 - Proposal .tex was not attached; title, abstract framing and the 11 references were taken from the proposal text in the planning chat (plus robosuite).
+
+## Update 2026-12-04 (branch e1-report)
+- All `TODO verify` comments resolved against results/*.json on main (a2_reeval_square, a5_quality_teleop, c4_planted_bias, c4_phase_density); C1 uncovered fraction corrected to 8.85% (JSON 0.0885).
+- A2 table and figure switched to the 200-rollout re-evaluation: last checkpoint primary, best checkpoint second column; text explains the max-over-40 selection bias (all: 0.55 training-time best → 0.43 re-evaluated) and gives paired-bootstrap CIs. Note: on the best checkpoint score-worst beats score-best by 0.08 (CI excludes 0); reported and attributed to checkpoint selection since it vanishes on the last checkpoint.
+- C4: both figures added (c4_planted_bias, c4_phase_density), subset sizes, recall/false-alarm vs. 20 size-matched random subsets, own- vs. full-set threshold; phase result with the eval_by_phase phase definition, relpos_v3 numbers, n=243 Spearman.
+- A5 paragraph rewritten from the JSON (185/10/13 outcomes, AUC 0.16 vs failure, 0.66 / per-parcel 0.75 vs partial).
+- Humanoid/loco-manipulation paragraph written in limitations.
+- Compiles to 7 pages. Remaining placeholders: C3R, D1R, C2, A5b, conclusion, and the abstract/contribution sentences for C3R/D1R.

@@ -24,7 +24,7 @@ Implementation chats edit only their own row's status and the "result" column.
 | D5 | D | Grasp-phase DAgger (teleop) | — | cut (2026-12-03, sim drift) | |
 | A5 | A | Quality score on 208 teleop sorting episodes vs. outcome labels | A1, C1 | done (2026-12-03, results/A5_results.md) | labels = completion; success-vs-partial AUC 0.66/0.75, n=10 |
 | A5b | A | Alex hand-rates ~40 teleop episodes blind (3-point), Spearman vs. 4-feature score (optional, ~40 min) | A5 | todo (Alex) | |
-| E1 | E | Report skeleton in Overleaf + RQ1/RQ2-offline sections drafted from results | A2 final | in-progress (E1 chat, 2026-12-03): report/ drafted, compiles (6 pp), Overleaf upload by Alex pending | planning/results/E1_results.md; report/main.tex, refs.bib, figures/, EC518_report_overleaf.zip (untracked on main, move to branch e1-report) |
+| E1 | E | Report skeleton in Overleaf + RQ1/RQ2-offline sections drafted from results | A2 final | in-progress (E1 chat, 2026-12-04): RQ1 and RQ2-offline complete with numbers from results/*.json (A2 re-eval, A5, C4); compiles (7 pp); Overleaf upload by Alex pending | planning/results/E1_results.md; report/ on branch e1-report; C3R/D1R/C2/A5b/conclusion placeholders remain |
 | E2 | E | Slides skeleton + video storyboard | — | todo | |
 | E3 | E | README with plots | first result | todo | |
 | X1 | — | io.py: loaders for robomimic HDF5 and teleop HDF5 → common episode dict | — | done (2026-12-02): teleop half rewritten in C1 for the real schema (episode_policy.hdf5 + scene.csv, verified on 208 episodes); robomimic half done in A1 (verified on Can-MH, 300 eps, no NaN) | diagnostics/io.py |
