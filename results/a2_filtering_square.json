@@ -1,7 +1,7 @@
 {
  "experiment": "a2_filtering_square",
  "date": "2026-12-03",
- "git": "1c72202",
+ "git": "59a1fe2",
  "config": {
   "dataset": "robomimic square mh low_dim v1.5",
   "policy": "robomimic BC-RNN, paper low-dim MH settings (generate_paper_configs: rnn 400, GMM 5 modes, seq 10, lr 1e-4, batch 100)",
@@ -174,16 +174,8 @@
  },
  "metrics": {
   "n_runs_planned": 21,
-  "n_runs_complete": 14,
-  "incomplete_runs": [
-   "a2_square_score_bottom200_seed0",
-   "a2_square_random200_seed2",
-   "a2_square_tier_oracle200_seed0",
-   "a2_square_tier_oracle200_seed1",
-   "a2_square_tier_oracle200_seed2",
-   "a2_square_scale_25_seed0",
-   "a2_square_scale_25_seed1"
-  ],
+  "n_runs_complete": 21,
+  "incomplete_runs": [],
   "per_condition": {
    "all": {
     "n_demos": [
@@ -230,19 +222,19 @@
      200
     ],
     "best_success": {
-     "mean": 0.6,
-     "std": 0.028284271247461926,
-     "n_seeds": 2
+     "mean": 0.5533333333333333,
+     "std": 0.0832666399786453,
+     "n_seeds": 3
     },
     "last_success": {
-     "mean": 0.39,
-     "std": 0.07071067811865474,
-     "n_seeds": 2
+     "mean": 0.38666666666666666,
+     "std": 0.05033222956847165,
+     "n_seeds": 3
     },
     "last5_mean_success": {
-     "mean": 0.35400000000000004,
-     "std": 0.11030865786510143,
-     "n_seeds": 2
+     "mean": 0.35333333333333333,
+     "std": 0.07800854654032041,
+     "n_seeds": 3
     }
    },
    "random200": {
@@ -250,37 +242,39 @@
      200
     ],
     "best_success": {
-     "mean": 0.45,
-     "std": 0.1272792206135786,
-     "n_seeds": 2
+     "mean": 0.49333333333333335,
+     "std": 0.1171893055416463,
+     "n_seeds": 3
     },
     "last_success": {
-     "mean": 0.33,
-     "std": 0.29698484809834996,
-     "n_seeds": 2
+     "mean": 0.3466666666666667,
+     "std": 0.21197484127446195,
+     "n_seeds": 3
     },
     "last5_mean_success": {
-     "mean": 0.30800000000000005,
-     "std": 0.15839191898578667,
-     "n_seeds": 2
+     "mean": 0.3106666666666667,
+     "std": 0.11209519763724643,
+     "n_seeds": 3
     }
    },
    "tier_oracle200": {
-    "n_demos": [],
+    "n_demos": [
+     200
+    ],
     "best_success": {
-     "mean": null,
-     "std": null,
-     "n_seeds": 0
+     "mean": 0.5466666666666667,
+     "std": 0.09451631252505216,
+     "n_seeds": 3
     },
     "last_success": {
-     "mean": null,
-     "std": null,
-     "n_seeds": 0
+     "mean": 0.36000000000000004,
+     "std": 0.13114877048604,
+     "n_seeds": 3
     },
     "last5_mean_success": {
-     "mean": null,
-     "std": null,
-     "n_seeds": 0
+     "mean": 0.35333333333333333,
+     "std": 0.09124326459160328,
+     "n_seeds": 3
     }
    },
    "scale_10": {
@@ -304,21 +298,23 @@
     }
    },
    "scale_25": {
-    "n_demos": [],
+    "n_demos": [
+     75
+    ],
     "best_success": {
-     "mean": null,
-     "std": null,
-     "n_seeds": 0
+     "mean": 0.28,
+     "std": 0.028284271247461888,
+     "n_seeds": 2
     },
     "last_success": {
-     "mean": null,
-     "std": null,
-     "n_seeds": 0
+     "mean": 0.11,
+     "std": 0.014142135623730944,
+     "n_seeds": 2
     },
     "last5_mean_success": {
-     "mean": null,
-     "std": null,
-     "n_seeds": 0
+     "mean": 0.116,
+     "std": 0.02828427124746191,
+     "n_seeds": 2
     }
    },
    "scale_50": {
@@ -344,14 +340,14 @@
   },
   "comparisons": {
    "score_top200_minus_random200": {
-    "best_success": 0.08333333333333331,
-    "last_success": -0.043333333333333335,
-    "last5_mean_success": 0.03999999999999998
+    "best_success": 0.03999999999999998,
+    "last_success": -0.06,
+    "last5_mean_success": 0.03733333333333333
    },
    "score_top200_minus_tier_oracle200": {
-    "best_success": null,
-    "last_success": null,
-    "last5_mean_success": null
+    "best_success": -0.01333333333333342,
+    "last_success": -0.07333333333333336,
+    "last5_mean_success": -0.005333333333333301
    },
    "score_top200_minus_all": {
     "best_success": -0.020000000000000018,
@@ -359,14 +355,14 @@
     "last5_mean_success": -0.018666666666666665
    },
    "random200_minus_score_bottom200": {
-    "best_success": -0.14999999999999997,
-    "last_success": -0.06,
-    "last5_mean_success": -0.045999999999999985
+    "best_success": -0.06,
+    "last_success": -0.03999999999999998,
+    "last5_mean_success": -0.04266666666666663
    },
    "tier_oracle200_minus_random200": {
-    "best_success": null,
-    "last_success": null,
-    "last5_mean_success": null
+    "best_success": 0.0533333333333334,
+    "last_success": 0.013333333333333364,
+    "last5_mean_success": 0.04266666666666663
    }
   },
   "filter_order": [
@@ -1460,12 +1456,12 @@
    "n_demos": 200,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1000,
-   "complete": false,
-   "best_success": 0.4,
-   "best_epoch": 700,
-   "last_success": 0.24,
-   "last5_mean_success": 0.256,
+   "last_eval_epoch": 2000,
+   "complete": true,
+   "best_success": 0.46,
+   "best_epoch": 1300,
+   "last_success": 0.38,
+   "last5_mean_success": 0.35200000000000004,
    "curve": [
     {
      "epoch": 50,
@@ -1546,6 +1542,86 @@
     {
      "epoch": 1000,
      "success": 0.24
+    },
+    {
+     "epoch": 1050,
+     "success": 0.42
+    },
+    {
+     "epoch": 1100,
+     "success": 0.32
+    },
+    {
+     "epoch": 1150,
+     "success": 0.38
+    },
+    {
+     "epoch": 1200,
+     "success": 0.4
+    },
+    {
+     "epoch": 1250,
+     "success": 0.36
+    },
+    {
+     "epoch": 1300,
+     "success": 0.46
+    },
+    {
+     "epoch": 1350,
+     "success": 0.34
+    },
+    {
+     "epoch": 1400,
+     "success": 0.44
+    },
+    {
+     "epoch": 1450,
+     "success": 0.4
+    },
+    {
+     "epoch": 1500,
+     "success": 0.42
+    },
+    {
+     "epoch": 1550,
+     "success": 0.32
+    },
+    {
+     "epoch": 1600,
+     "success": 0.38
+    },
+    {
+     "epoch": 1650,
+     "success": 0.32
+    },
+    {
+     "epoch": 1700,
+     "success": 0.34
+    },
+    {
+     "epoch": 1750,
+     "success": 0.2
+    },
+    {
+     "epoch": 1800,
+     "success": 0.26
+    },
+    {
+     "epoch": 1850,
+     "success": 0.34
+    },
+    {
+     "epoch": 1900,
+     "success": 0.36
+    },
+    {
+     "epoch": 1950,
+     "success": 0.42
+    },
+    {
+     "epoch": 2000,
+     "success": 0.38
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_score_bottom200_seed0/20261202171437/logs/log.txt"
@@ -2270,12 +2346,12 @@
    "n_demos": 200,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1100,
-   "complete": false,
+   "last_eval_epoch": 2000,
+   "complete": true,
    "best_success": 0.58,
    "best_epoch": 1050,
-   "last_success": 0.48,
-   "last5_mean_success": 0.42800000000000005,
+   "last_success": 0.38,
+   "last5_mean_success": 0.316,
    "curve": [
     {
      "epoch": 50,
@@ -2364,6 +2440,78 @@
     {
      "epoch": 1100,
      "success": 0.48
+    },
+    {
+     "epoch": 1150,
+     "success": 0.28
+    },
+    {
+     "epoch": 1200,
+     "success": 0.38
+    },
+    {
+     "epoch": 1250,
+     "success": 0.46
+    },
+    {
+     "epoch": 1300,
+     "success": 0.42
+    },
+    {
+     "epoch": 1350,
+     "success": 0.46
+    },
+    {
+     "epoch": 1400,
+     "success": 0.44
+    },
+    {
+     "epoch": 1450,
+     "success": 0.38
+    },
+    {
+     "epoch": 1500,
+     "success": 0.48
+    },
+    {
+     "epoch": 1550,
+     "success": 0.44
+    },
+    {
+     "epoch": 1600,
+     "success": 0.44
+    },
+    {
+     "epoch": 1650,
+     "success": 0.34
+    },
+    {
+     "epoch": 1700,
+     "success": 0.34
+    },
+    {
+     "epoch": 1750,
+     "success": 0.46
+    },
+    {
+     "epoch": 1800,
+     "success": 0.2
+    },
+    {
+     "epoch": 1850,
+     "success": 0.38
+    },
+    {
+     "epoch": 1900,
+     "success": 0.34
+    },
+    {
+     "epoch": 1950,
+     "success": 0.28
+    },
+    {
+     "epoch": 2000,
+     "success": 0.38
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_random200_seed2/20261202171437/logs/log.txt"
@@ -2376,12 +2524,12 @@
    "n_demos": 200,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1100,
-   "complete": false,
-   "best_success": 0.56,
-   "best_epoch": 850,
-   "last_success": 0.48,
-   "last5_mean_success": 0.45199999999999996,
+   "last_eval_epoch": 2000,
+   "complete": true,
+   "best_success": 0.58,
+   "best_epoch": 1300,
+   "last_success": 0.38,
+   "last5_mean_success": 0.33599999999999997,
    "curve": [
     {
      "epoch": 50,
@@ -2470,6 +2618,78 @@
     {
      "epoch": 1100,
      "success": 0.48
+    },
+    {
+     "epoch": 1150,
+     "success": 0.56
+    },
+    {
+     "epoch": 1200,
+     "success": 0.48
+    },
+    {
+     "epoch": 1250,
+     "success": 0.52
+    },
+    {
+     "epoch": 1300,
+     "success": 0.58
+    },
+    {
+     "epoch": 1350,
+     "success": 0.28
+    },
+    {
+     "epoch": 1400,
+     "success": 0.56
+    },
+    {
+     "epoch": 1450,
+     "success": 0.36
+    },
+    {
+     "epoch": 1500,
+     "success": 0.4
+    },
+    {
+     "epoch": 1550,
+     "success": 0.5
+    },
+    {
+     "epoch": 1600,
+     "success": 0.46
+    },
+    {
+     "epoch": 1650,
+     "success": 0.36
+    },
+    {
+     "epoch": 1700,
+     "success": 0.38
+    },
+    {
+     "epoch": 1750,
+     "success": 0.32
+    },
+    {
+     "epoch": 1800,
+     "success": 0.3
+    },
+    {
+     "epoch": 1850,
+     "success": 0.38
+    },
+    {
+     "epoch": 1900,
+     "success": 0.26
+    },
+    {
+     "epoch": 1950,
+     "success": 0.36
+    },
+    {
+     "epoch": 2000,
+     "success": 0.38
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_tier_oracle200_seed0/20261202171437/logs/log.txt"
@@ -2482,12 +2702,12 @@
    "n_demos": 200,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1000,
-   "complete": false,
+   "last_eval_epoch": 2000,
+   "complete": true,
    "best_success": 0.44,
    "best_epoch": 450,
-   "last_success": 0.26,
-   "last5_mean_success": 0.268,
+   "last_success": 0.22,
+   "last5_mean_success": 0.272,
    "curve": [
     {
      "epoch": 50,
@@ -2568,6 +2788,86 @@
     {
      "epoch": 1000,
      "success": 0.26
+    },
+    {
+     "epoch": 1050,
+     "success": 0.24
+    },
+    {
+     "epoch": 1100,
+     "success": 0.26
+    },
+    {
+     "epoch": 1150,
+     "success": 0.26
+    },
+    {
+     "epoch": 1200,
+     "success": 0.22
+    },
+    {
+     "epoch": 1250,
+     "success": 0.22
+    },
+    {
+     "epoch": 1300,
+     "success": 0.32
+    },
+    {
+     "epoch": 1350,
+     "success": 0.32
+    },
+    {
+     "epoch": 1400,
+     "success": 0.28
+    },
+    {
+     "epoch": 1450,
+     "success": 0.34
+    },
+    {
+     "epoch": 1500,
+     "success": 0.22
+    },
+    {
+     "epoch": 1550,
+     "success": 0.28
+    },
+    {
+     "epoch": 1600,
+     "success": 0.3
+    },
+    {
+     "epoch": 1650,
+     "success": 0.34
+    },
+    {
+     "epoch": 1700,
+     "success": 0.22
+    },
+    {
+     "epoch": 1750,
+     "success": 0.22
+    },
+    {
+     "epoch": 1800,
+     "success": 0.36
+    },
+    {
+     "epoch": 1850,
+     "success": 0.28
+    },
+    {
+     "epoch": 1900,
+     "success": 0.26
+    },
+    {
+     "epoch": 1950,
+     "success": 0.24
+    },
+    {
+     "epoch": 2000,
+     "success": 0.22
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_tier_oracle200_seed1/20261202171437/logs/log.txt"
@@ -2580,12 +2880,12 @@
    "n_demos": 200,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1050,
-   "complete": false,
+   "last_eval_epoch": 2000,
+   "complete": true,
    "best_success": 0.62,
    "best_epoch": 500,
-   "last_success": 0.34,
-   "last5_mean_success": 0.35200000000000004,
+   "last_success": 0.48,
+   "last5_mean_success": 0.45199999999999996,
    "curve": [
     {
      "epoch": 50,
@@ -2670,6 +2970,82 @@
     {
      "epoch": 1050,
      "success": 0.34
+    },
+    {
+     "epoch": 1100,
+     "success": 0.42
+    },
+    {
+     "epoch": 1150,
+     "success": 0.36
+    },
+    {
+     "epoch": 1200,
+     "success": 0.46
+    },
+    {
+     "epoch": 1250,
+     "success": 0.42
+    },
+    {
+     "epoch": 1300,
+     "success": 0.32
+    },
+    {
+     "epoch": 1350,
+     "success": 0.4
+    },
+    {
+     "epoch": 1400,
+     "success": 0.26
+    },
+    {
+     "epoch": 1450,
+     "success": 0.4
+    },
+    {
+     "epoch": 1500,
+     "success": 0.32
+    },
+    {
+     "epoch": 1550,
+     "success": 0.44
+    },
+    {
+     "epoch": 1600,
+     "success": 0.42
+    },
+    {
+     "epoch": 1650,
+     "success": 0.34
+    },
+    {
+     "epoch": 1700,
+     "success": 0.4
+    },
+    {
+     "epoch": 1750,
+     "success": 0.44
+    },
+    {
+     "epoch": 1800,
+     "success": 0.46
+    },
+    {
+     "epoch": 1850,
+     "success": 0.42
+    },
+    {
+     "epoch": 1900,
+     "success": 0.42
+    },
+    {
+     "epoch": 1950,
+     "success": 0.48
+    },
+    {
+     "epoch": 2000,
+     "success": 0.48
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_tier_oracle200_seed2/20261202171437/logs/log.txt"
@@ -3038,12 +3414,12 @@
    "n_demos": 75,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1750,
-   "complete": false,
+   "last_eval_epoch": 2000,
+   "complete": true,
    "best_success": 0.3,
    "best_epoch": 1000,
-   "last_success": 0.14,
-   "last5_mean_success": 0.12400000000000003,
+   "last_success": 0.12,
+   "last5_mean_success": 0.096,
    "curve": [
     {
      "epoch": 50,
@@ -3184,6 +3560,26 @@
     {
      "epoch": 1750,
      "success": 0.14
+    },
+    {
+     "epoch": 1800,
+     "success": 0.16
+    },
+    {
+     "epoch": 1850,
+     "success": 0.06
+    },
+    {
+     "epoch": 1900,
+     "success": 0.06
+    },
+    {
+     "epoch": 1950,
+     "success": 0.08
+    },
+    {
+     "epoch": 2000,
+     "success": 0.12
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_scale_25_seed0/20261202171437/logs/log.txt"
@@ -3196,12 +3592,12 @@
    "n_demos": 75,
    "n_rollouts": 50,
    "epochs_planned": 2000,
-   "last_eval_epoch": 1750,
-   "complete": false,
+   "last_eval_epoch": 2000,
+   "complete": true,
    "best_success": 0.26,
    "best_epoch": 450,
-   "last_success": 0.26,
-   "last5_mean_success": 0.16799999999999998,
+   "last_success": 0.1,
+   "last5_mean_success": 0.136,
    "curve": [
     {
      "epoch": 50,
@@ -3342,6 +3738,26 @@
     {
      "epoch": 1750,
      "success": 0.26
+    },
+    {
+     "epoch": 1800,
+     "success": 0.2
+    },
+    {
+     "epoch": 1850,
+     "success": 0.14
+    },
+    {
+     "epoch": 1900,
+     "success": 0.1
+    },
+    {
+     "epoch": 1950,
+     "success": 0.14
+    },
+    {
+     "epoch": 2000,
+     "success": 0.1
     }
    ],
    "log": "/projectnb/rlvn/students/wegener/ddd_a2/trained_models/a2_square_scale_25_seed1/20261202171437/logs/log.txt"
