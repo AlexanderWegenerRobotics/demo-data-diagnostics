@@ -1,0 +1,85 @@
+{
+ "experiment": "b2_sept_norender",
+ "date": "2026-12-03",
+ "git": "cc92b8b",
+ "config": {
+  "grid": "../teleop-simulator/config/grids/sorting_2x2_fill3.yaml",
+  "cells": [
+   0,
+   1
+  ],
+  "repeats": 1,
+  "probe_color_alternates": true,
+  "checkpoint": "../teleop-policy/checkpoints/act_sorting_relpos_v3/best.pt",
+  "time_limit_s": 51.0,
+  "time_limit_source": "",
+  "early_stop": {
+   "fault": true,
+   "all_in_bins": true
+  },
+  "orchestrator_config": "configs/system.yaml",
+  "sim_config": "config/sim_config_bimanual.yaml",
+  "robot_config": "config/robot_config_bimanual.yaml",
+  "lighting": "fixed, seed 0, profile sept2026",
+  "avatar_root": "C:/Users/ceti/Documents/03_experimental/teleop-simulator-sept",
+  "avatar_config": "the avatar's own config/config.yaml",
+  "latency": "none injected (sim and orchestrator on one machine, UDP loopback)",
+  "success": "probe parcel resting in its colour's bin at episode end (held 1 s, xy < 8 cm of bin centre, z < 0.80 m), and no arm fault in the episode",
+  "repos": {
+   "teleop-simulator": "c64d3a0-dirty",
+   "teleop-orchestrator": "545bc8f-dirty",
+   "avatar": "da79532-dirty"
+  },
+  "attempts": [
+   {
+    "attempt": "attempt_01",
+    "planned": 2,
+    "started": "2026-12-03T18:11:49",
+    "stop_reason": "avatar exited (3221226505), see avatar.log",
+    "wall_s": 15.0,
+    "trials_finished": 0,
+    "scored": 0
+   }
+  ]
+ },
+ "metrics": {
+  "n_episodes": 0,
+  "success": {
+   "n": 0,
+   "k": 0,
+   "rate": null,
+   "ci95": [
+    null,
+    null
+   ]
+  },
+  "probe_sorted": {
+   "n": 0,
+   "k": 0,
+   "rate": null,
+   "ci95": [
+    null,
+    null
+   ]
+  },
+  "parcels_sorted_fraction": null,
+  "all_four_sorted": {
+   "n": 0,
+   "k": 0,
+   "rate": null,
+   "ci95": [
+    null,
+    null
+   ]
+  },
+  "by_probe_color": {},
+  "faults": 0,
+  "end_reasons": {},
+  "duration_s_median": null,
+  "cycle_s_median": null,
+  "spawn_dxy_mm_max": null,
+  "per_cell": []
+ },
+ "per_item": [],
+ "notes": ""
+}
