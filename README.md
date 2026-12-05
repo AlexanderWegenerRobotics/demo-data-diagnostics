@@ -46,7 +46,23 @@ The script prints the number of demos, the worst 10% by quality score and the sh
 - `diagnose.png`: left, the distribution of quality scores with the flagged demos in red; right, the coverage map over the can's spawn range, demo start positions as dots, uncovered cells outlined in red.
 - `diagnose.json`: per-demo features, score and density; per-cell density and uncovered flag; the list of flagged demos.
 
-On all 200 Can-PH demos the map is close to uniform and only a few edge cells fall below the threshold. With `--ids-file configs/subsets/c3r_gap_train.txt` the whole left half of the map (y < −0.26 m) is marked uncovered, which is where the policy in the figure fails.
+On all 200 Can-PH demos:
+
+```
+200 demos  (0 initial poses outside the spec)
+quality: worst 20 by score: demo_95, demo_139, demo_189, demo_23, demo_182, demo_197, demo_125, demo_180, demo_134, demo_154 ...
+coverage: threshold 11.25 (p10 of LOO density), 14/144 cells uncovered (10%)
+```
+
+The spawns are close to uniform, so about 10 % of cells fall below the threshold, which is what a 10th-percentile threshold gives on uniform data. With `--ids-file configs/subsets/c3r_gap_train.txt` (the 100 demos the gap policy was trained on):
+
+```
+100 demos  (0 initial poses outside the spec)
+quality: worst 10 by score: demo_95, demo_139, demo_182, demo_180, demo_125, demo_197, demo_166, demo_184, demo_178, demo_2
+coverage: threshold 10.47 (p10 of LOO density), 69/144 cells uncovered (48%)
+```
+
+Nearly the whole left half of the map (y < −0.26 m) is marked uncovered, which is where the policy in the figure fails.
 
 ## How it works
 
