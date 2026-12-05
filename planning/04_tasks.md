@@ -13,20 +13,20 @@ Implementation chats edit only their own row's status and the "result" column.
 | B2 | B | Batch eval harness for the teleop sim | B1 | done (2026-12-03, results/B2_results.md). Current sim: ACT 0/64. September clone (sim da79532, orchestrator 47dcf16): policy runs but sorts 1–2 of 32 parcels, 0/8 probes → cannot show a coverage effect | envs/teleop_eval.py, parse_episodes.py; 54 s/episode (5.2 h on Sept orchestrator without early stops) |
 | B3 | B | Perturbation message | B2 | cut (2026-12-03) | |
 | C1 | C | kNN density on existing sorting episodes (spawn pose + gripper-relative obj pose) | io.py loader for teleop HDF5 | done (2026-12-02) | planning/results/C1_results.md; results/c1_knn_coverage.json, .png (branch c1-knn-coverage) |
-| C2 | C | VAE latent density on C4's subsets/queries; recall/false-alarm vs. kNN; idle frames excluded | C4 | todo (brief ready: briefs/C2_vae_density.md; Windows, robotics env) | |
+| C2 | C | VAE latent density vs. kNN on C4's subsets/queries | C4 | done (2026-12-04 incl. β sweep, results/C2_results.md) | detects both biases above all random controls, lower sensitivity than kNN (yaw: input representation); phase conclusion reproduced at β≤0.1 |
 | C4 | C | No-teleop RQ2 checks: (i) planted-bias detection by subsetting existing episodes, (ii) trajectory-state density per task phase vs. ACT per-phase error from teleop-policy eval_by_phase | C1 | done (2026-12-02, results/C4_results.md); (i) rerun pending relpos_v3 eval_by_phase | bias detection: yaw AUC 0.89 (random 0.44), x AUC 0.71; grasp is NOT the density minimum and ACT error does NOT peak there (precision, not coverage) |
 | C3 | C | Teleop-sim boundary grid (original) | — | cut (2026-12-03): no usable checkpoint exists; replaced by C3R | |
-| C3R | C | Planted gap in robosuite Can-PH (RQ2) | A2 setup | in-progress (A2 chat, 2026-12-03): 4 trainings on GPU queue (job 9090061), grid-eval code ready | |
-| D1 | D | Pool-based targeted selection in Can-PH: 50 by diagnostic vs. 50 random from held-out pool; retrain; eval on grid (RQ3) | C3 | todo (brief ready: briefs/D1R_pool_selection.md) | |
+| C3R | C | Planted gap in robosuite Can-PH (RQ2) | A2 setup | done (2026-12-04, results/C3R_results.md) | ρ=0.87 density vs success; gap 0.51 vs covered 0.93; control ρ=0.18; threshold best at 0.4× default |
+| D1R | D | Pool-based targeted vs. stratified-random selection in Can-PH, 6 runs | C3R | in-progress (A2 chat): trainings submitted job 9103163; targeted picks 28/30 in gap vs 15/30 random; eval tonight/tomorrow | |
 | D2 | D | (merged into D1) | — | cut | |
 | D3 | D | (merged into D1) | — | cut | |
-| D4 | D | Proxy ensemble disagreement as second selection strategy in D1 (optional) | D1 | optional | |
+| D4 | D | Proxy ensemble as second selection strategy | D1R | cut (2026-12-04) | |
 | D5 | D | Grasp-phase DAgger (teleop) | — | cut (2026-12-03, sim drift) | |
 | A5 | A | Quality score on 208 teleop sorting episodes vs. outcome labels | A1, C1 | done (2026-12-03, results/A5_results.md) | labels = completion; success-vs-partial AUC 0.66/0.75, n=10 |
 | A5b | A | Alex hand-rates ~40 teleop episodes blind (3-point), Spearman vs. 4-feature score (optional, ~40 min) | A5 | todo (Alex) | |
 | E1 | E | Report skeleton in Overleaf + RQ1/RQ2-offline sections drafted from results | A2 final | in-progress (E1 chat, 2026-12-04): RQ1 and RQ2-offline complete with numbers from results/*.json (A2 re-eval, A5, C4); compiles (7 pp); Overleaf upload by Alex pending | planning/results/E1_results.md; report/ on branch e1-report; C3R/D1R/C2/A5b/conclusion placeholders remain |
-| E2 | E | Slides skeleton + video storyboard | — | todo | |
-| E3 | E | README with plots | first result | todo | |
+| E2 | E | Slides (research question first, C3R figure as centrepiece) + 1-min video storyboard | C3R | in-progress (2026-12-04, slot 10 min, brief: briefs/E2_slides.md); D1R slide placeholder | |
+| E3 | E | README as portfolio page: C3R overlay first, one paragraph, how to run | C3R | todo (A2/C3R chat, while D1R evaluates) | |
 | X1 | — | io.py: loaders for robomimic HDF5 and teleop HDF5 → common episode dict | — | done (2026-12-02): teleop half rewritten in C1 for the real schema (episode_policy.hdf5 + scene.csv, verified on 208 episodes); robomimic half done in A1 (verified on Can-MH, 300 eps, no NaN) | diagnostics/io.py |
 
 Open items for Alex (2026-12-04): merge a2-filtering-square; push results from Windows and merge c4-phase-density, a5-quality-teleop, b2-batch-eval; commit report/ on e1-report and merge; upload Overleaf zip; optional A5b.
