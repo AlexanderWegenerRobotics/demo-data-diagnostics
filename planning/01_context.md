@@ -59,6 +59,6 @@ Policies/data/tools: Chi et al., *Diffusion Policy*, RSS 2023 · Zhao et al., *A
 - Public repo with README leading with the result plots.
 - 10-page report (IEEE), sections mirror the proposal: abstract, intro, approach (quality / coverage / sufficiency), experiments per RQ, limitations (incl. translation to humanoid/loco-manipulation coverage), conclusion.
 - Presentation slides (white background, little per slide, research question first).
-- 1-minute video: policy failing at an uncovered spawn → coverage map → policy succeeding after targeted collection.
+- (Video dropped on 2026-12-04: not required by the final guidelines.)
 
-Dates: **TBD — Alex to confirm final presentation and report deadlines** (proposal examples used Dec 9; actual may be later).
+Dates: presentation Dec 7 or 9, 2026 (5 min + 2 min Q&A, randomized order); final report + code zip by email Dec 17, 2026, 23:59. Report ≥ 6 pages, ≥ 6 references, IEEE format; must state the learning components and that it is not a reproduction.

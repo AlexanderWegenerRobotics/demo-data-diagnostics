@@ -1,6 +1,6 @@
 # 02 — Plan (tracks, dependencies, priorities)
 
-Updated: 2026-12-01. Deadlines TBD (see 01_context.md).
+Updated: 2026-12-04. Deadlines: presentation Dec 7 or 9 (5 min + 2 Q&A), report + code zip Dec 17 23:59.
 
 Guiding rules: one solid result per RQ beats five half results. Low-dim everywhere first. Work runs as parallel tracks; compute-heavy steps are queued and run unattended. Alex is the bottleneck only for VR data collection.
 
