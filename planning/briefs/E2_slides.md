@@ -1,30 +1,25 @@
-# E2 — Final presentation slides (10 min) + 1-min video storyboard
+# E2 — Final presentation slides (5 min + 2 min Q&A)
 
-**Track:** E · **Depends on:** C3R (done), D1R (one slide, placeholder until eval lands) · **Priority:** core
+**Track:** E · **Depends on:** C3R (done), D1R (numbers on slide 6, [TBD] until results/D1R_results.md exists) · **Priority:** core
 
 ## Goal
-A 10-minute talk built around the C3R figure. Research question first, motivation on one slide, white background, little per slide (default Google Slides look). ~10 slides, about one minute each.
+A 5-minute talk, ready by Dec 7 (order randomized over Dec 7/9). 6 slides, research question first, white background, little per slide (default Google Slides look). Speaker notes under 60 words per slide; rehearse to 4:50.
+
+Deck: https://claude.ai/artifact/36sRyt1A7nSRY3Brud6gmt
 
 ## Slide plan
-1. Title — "When to Stop Collecting: Quality and Coverage Diagnostics for Teleoperated Demonstration Data"
-2. Motivation (the only motivation slide) — collection is the dominant cost; today "enough?" is answered by train → evaluate → collect more
-3. Research question — can the data alone, before training, say where a policy will fail and where to collect next? Three sub-questions: quality, coverage, sufficiency
-4. Approach — dataset + task spec → quality score / coverage density / sufficiency → per-region label (uncovered / thin / saturated); draw.io-style diagram
-5. RQ1 quality — score ranks operators (ρ = 0.73, AUC 0.98, n = 300); filtering by it does not help on Square-MH (all subsets within noise)
-6. RQ2 test design — planted gap in Can-PH: train on the half with can y > median, evaluate a 6×6 spawn grid, 2 seeds × 20 rollouts per cell
-7. C3R figure (centrepiece) — gap 0.51 vs covered 0.93, ρ = 0.87; control on all 200 demos ρ = 0.18
-8. Reading — failure is graded with distance into the gap (0.77 → 0.49 → 0.25); default threshold is conservative, never misses a failing cell
-9. RQ3 targeted collection (D1R) — targeted picks 28/30 in the gap vs 15/30 random; success PLACEHOLDER
-10. Takeaways — three lines
+1. Title + project overview (graded on its own): problem / method / result in three boxes
+2. Research question + motivation: data alone, before training → where will it fail, where to collect; collect → train → evaluate → collect more… where?
+3. Method in one picture: demos + spec → quality score / kNN coverage density → flag weak demos / collect where density is low
+4. RQ1 result: ρ = 0.73 vs. operator tier (Can-MH, n = 300, AUC 0.98); top-200 0.41 vs. random 0.44 vs. all 0.43 on Square-MH (within noise)
+5. RQ2 C3R figure: gap 0.51 vs. covered 0.93, ρ = 0.87; all-data control ρ = 0.18
+6. RQ3 D1R + takeaway + future work: targeted picks 28/30 in the gap vs. random 15/30; success in gap and overall [TBD]
 
 ## Numbers
-From results/*.json and planning/results/*_results.md only (C3R_results.md, A1, A2 re-eval). D1R stays marked TBD until its results file exists.
-
-## Video storyboard (1 min, from 01_context.md)
-0–15 s policy failing at a gap spawn (Can-PH, y ≈ −0.39) · 15–30 s coverage map with that spawn in the low-density region · 30–45 s 30 demos chosen by density · 45–60 s retrained policy succeeding at the same spawn. Needs D1R checkpoint + robosuite rollout videos.
+From results/*.json and planning/results/*_results.md only. Fill slide 6 table and its note from D1R_results.md when it exists.
 
 ## Not in scope
-Re-running experiments; new figures beyond the approach diagram; the report.
+Video (not required); new figures; re-running experiments; the report.
 
 ## Report back
-Update E2 row in 04_tasks.md; link the deck.
+Update E2 row in 04_tasks.md.
