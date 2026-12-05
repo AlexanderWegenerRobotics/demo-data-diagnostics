@@ -40,7 +40,7 @@ The contributions are findings, including negative ones:
 \item Planted-bias detection works on real teleoperation data, provided the threshold is relative to the dataset being diagnosed. A threshold copied from another dataset raises false alarms over large parts of the specification.
 \item The grasp-phase errors of an ACT policy occur in the densest open-gripper phase of the data. They are a precision (sufficiency) failure, not a coverage failure, which supports keeping the two diagnostics separate.
 \item A learned VAE latent over observation windows detects the same planted biases and reproduces the phase result, at lower sensitivity than the hand-picked state.
-\item \placeholder{D1R: whether 50 demonstrations chosen by density beat 50 random ones from the same pool.}
+\item \placeholder{D1R: whether 30 demonstrations chosen by density beat 30 stratified random ones from the same pool.}
 \end{itemize}
 
 \begin{figure*}[t]
@@ -56,21 +56,47 @@ Demo-SCORE \cite{chen2025demoscore} rolls out a trained policy and uses the outc
 
 % ---------------------------------------------------------------
 \section{Method}
+The method has three diagnostics with separate estimators. The quality score and the kNN density are deliberately not learned, because they must work before any policy exists. The learning components are the VAE that provides a task-agnostic state for the density, the logistic-regression ranker used as a learned baseline for quality, and the policies trained to validate the diagnostics: BC-RNN with a Gaussian-mixture head in robosuite and an ACT policy on the teleoperated data. The diagnostics, the experiment design and the code\footnote{\url{https://github.com/AlexanderWegenerRobotics/demo-data-diagnostics}} were written for this project. Existing code is used only to train and evaluate policies (robomimic, robosuite, and the ACT implementation), and the project is not a reproduction of an existing repository.
 
 \subsection{Quality score}
-Every feature is computed from the end-effector trajectory and gripper signal, so it is available the moment an episode ends and requires no policy. The features are episode duration, end-effector path length, path-length ratio (path length over straight-line start-to-goal distance), number of pauses, number of velocity reversals, mean jerk, and number of gripper toggles. A pause is a dwell: the end effector moves less than 1\,cm within 0.5\,s. A threshold on speed was rejected because per-step jitter fragments slow segments into many short pauses.
+Every feature is computed from the end-effector positions $p_1,\dots,p_T\in\mathbb{R}^3$, sampled every $\Delta t$, and the gripper signal. It is available the moment an episode ends and requires no policy. With $g$ the first gripper closing,
+\begin{align}
+f_\text{dur} &= T\,\Delta t, \qquad L=\sum_{t=1}^{T-1}\lVert p_{t+1}-p_t\rVert,\\
+f_\text{ratio} &= \frac{L}{\lVert p_g-p_1\rVert+\lVert p_T-p_g\rVert}.
+\end{align}
+The path-length ratio compares the travelled path with the shortest path through the grasp point, and $f_\text{ratio}=1$ for a straight approach and transport. A pause is a dwell: a maximal segment in which the end effector stays within 1\,cm for at least 0.5\,s, and $f_\text{pause}$ counts such segments. A threshold on speed was rejected because per-step jitter fragments slow segments into many short pauses. For reversals, the smoothed velocity $v_t$ is projected onto the overall motion direction $u=(p_T-p_1)/\lVert p_T-p_1\rVert$, and $f_\text{rev}$ counts the sign changes of $u^\top v_t$ over the steps with $|u^\top v_t|>0.02$\,m/s. Mean jerk (norm of the smoothed third derivative of $p_t$) and the number of gripper toggles complete the set of seven features.
 
-Each feature is transformed by $\log(1+x)$, standardized across the dataset, and averaged with equal weight. Higher scores indicate lower quality. The score used downstream averages four features: duration, path-length ratio, pauses, and reversals. The full seven-feature score is reported as a baseline. A learned alternative, multinomial logistic regression evaluated with leave-one-operator-out cross-validation, is reported for completeness.
+Each feature is transformed by $x_{ij}=\log(1+f_{ij})$ for episode $i$ and feature $j$, standardized over the dataset with mean $\mu_j$ and standard deviation $\sigma_j$, and averaged with equal weight over a feature set $\mathcal{F}$:
+\begin{equation}
+s_i=\frac{1}{|\mathcal{F}|}\sum_{j\in\mathcal{F}}\frac{x_{ij}-\mu_j}{\sigma_j}.
+\end{equation}
+Higher scores indicate lower quality. The score used downstream uses $\mathcal{F}=\{\text{dur},\text{ratio},\text{pause},\text{rev}\}$; the seven-feature score is reported as a baseline. The learned baseline is multinomial logistic regression on the seven transformed features, evaluated with leave-one-operator-out cross-validation. For bimanual episodes the features are computed per arm on the frames in which the arm is engaged; duration is the longest span, counts and path length are summed, and the ratio and jerk are averaged over arms.
 
 \subsection{Coverage}
-The task specification is a distribution over initial conditions, here the spawn ranges of the objects, with exclusion zones where objects cannot be placed. Coverage is a density of the dataset over this space. For a query $q$ (a grid cell or a sample from the specification), the density is the inverse distance to the $k$-th nearest training spawn, with dimensions scaled by the specification widths and yaw wrapped by the object's rotational symmetry. Densities of training spawns are computed leave-one-out, since otherwise each point is its own nearest neighbour.
+The task specification is a distribution over initial conditions, here the spawn ranges of the objects, with exclusion zones where objects cannot be placed. A spawn is embedded as $z=(x/w_x,\;y/w_y,\;\psi/P)$, with $w_x,w_y$ the widths of the specification and $P$ the yaw period of the object ($\pi/2$ for the square parcels; yaw is dropped for the cylindrical can). The yaw difference is wrapped to $[-P/2,P/2)$ before the Euclidean distance $d(\cdot,\cdot)$ is taken. For a query $q$ (a grid cell or a sample from the specification), the density is the inverse mean distance to the $k$ nearest training spawns $z_{(1)},\dots,z_{(k)}$:
+\begin{equation}
+\rho(q)=\Big(\frac{1}{k}\sum_{j=1}^{k}d\big(q,z_{(j)}\big)\Big)^{-1},\qquad k=5.
+\end{equation}
+The density of a training spawn $z_i$, written $\rho_{-i}(z_i)$, is computed leave-one-out, since otherwise each point is its own nearest neighbour. The relative threshold is the 10th percentile of these values, and a query is labelled uncovered when its density falls below it:
+\begin{equation}
+\tau=\operatorname{P}_{10}\{\rho_{-i}(z_i)\}_{i=1}^{N},\qquad \text{uncovered}(q)\iff\rho(q)<\tau.
+\end{equation}
+The threshold is recomputed for every dataset; no absolute value is carried between datasets. Queries inside exclusion zones are labelled excluded, not uncovered.
 
-A query is labelled uncovered if its density falls below the 10th percentile of the dataset's own leave-one-out densities. The threshold is relative and is recomputed for every dataset; no absolute value is carried between datasets. Queries inside exclusion zones are labelled excluded, not uncovered.
+A second density operates on trajectory states rather than initial conditions: per arm and time step, the end-effector position and yaw, the gripper opening, and the pose of the nearest object relative to the end effector. Each dimension is scaled by its robust spread in the training pool, and densities along an episode are computed leave-one-episode-out with $k=10$. Frames in which an arm is idle (less than 1\,cm of motion within 2\,s) are excluded.
 
-A second density operates on trajectory states rather than initial conditions: the pose of the nearest object relative to the end effector, its relative yaw, and the gripper opening, per arm. Densities along an episode are computed leave-one-episode-out. Frames in which an arm is idle (less than 1\,cm of motion within 2\,s) are excluded. A task-agnostic variant replaces the hand-picked state by a learned one. A variational autoencoder (two hidden layers of 256 units, latent dimension 8) is trained on windows of 10 frames of end-effector pose, gripper opening, and the nearest object's pose relative to the end effector. Density is then the same kNN density, computed in the latent space.
+A task-agnostic variant replaces the hand-picked state by a learned one. A window $w\in\mathbb{R}^{150}$ stacks 10 frames of 15 numbers: end-effector position and orientation (6D rotation), gripper opening, the nearest object's position in the end-effector frame, and its relative yaw as $(\cos 4\psi,\sin 4\psi)$. After standardization, a VAE with encoder $q_\phi(h\mid w)=\mathcal{N}(\mu_\phi(w),\operatorname{diag}\sigma^2_\phi(w))$, decoder $\hat w=g_\theta(h)$, two hidden layers of 256 units and latent dimension 8 is trained on
+\begin{equation}
+\mathcal{L}(w)=\lVert w-g_\theta(h)\rVert^2+\beta\,D_\text{KL}\big(q_\phi(h\mid w)\,\Vert\,\mathcal{N}(0,I)\big),
+\end{equation}
+with $h\sim q_\phi(h\mid w)$ and $\beta=1$. The density is the same kNN density ($k=10$) computed on the encoder means $\mu_\phi(w)$, with the same relative threshold.
 
 \subsection{Sufficiency}
-Coverage answers whether data exists near a condition; sufficiency asks whether more data there would still help. Two instruments are used. The first is a data-scaling curve on random subsets, which states what an additional batch of random demonstrations is worth on average. The second is pool-based selection: a held-out pool of demonstrations stands in for data that could be collected, and a fixed budget is drawn from it either greedily by lowest density under the current training set, recomputing after each pick, or uniformly at random. \placeholder{D1R: final selection rule and whether a proxy-ensemble variant was run.}
+Coverage answers whether data exists near a condition; sufficiency asks whether more data there would still help. Two instruments are used. The first is a data-scaling curve on random subsets, which states what an additional batch of random demonstrations is worth on average. The second is pool-based selection: a held-out pool $\mathcal{P}$ of demonstrations stands in for data that could be collected, and a budget of $B$ demonstrations is added to a base set $\mathcal{D}_0$. The targeted rule picks greedily the pool demonstration with the lowest density under the current set and recomputes after each pick:
+\begin{equation}
+j_b=\operatorname*{arg\,min}_{j\in\mathcal{P}\setminus\{j_1,\dots,j_{b-1}\}}\rho_{\mathcal{D}_{b-1}}(z_j),\qquad \mathcal{D}_b=\mathcal{D}_{b-1}\cup\{j_b\},
+\end{equation}
+for $b=1,\dots,B$, which spreads the batch by construction. The baseline draws $B$ demonstrations uniformly over the specification, stratified so that each half receives $B/2$.
 
 \subsection{Coverage versus sufficiency}\label{sec:covsuff}
 A region can be covered and still be insufficient: the data has support there, but the behaviour required is precise enough that more examples keep improving the policy. Conversely, a policy may fail in a covered region for reasons no amount of nearby data addresses. The per-region output therefore has three labels: uncovered (density below threshold), covered but thin (density above threshold, policy-side signal indicates gain from more data), and saturated.
@@ -78,12 +104,38 @@ A region can be covered and still be insufficient: the data has support there, b
 % ---------------------------------------------------------------
 \section{Experimental Setup}
 
+\subsection{Overview}
+Table~\ref{tab:setup} lists every experiment with its data, split, policy, seeds, evaluation and metric. The subsections below give the details that the table leaves out.
+
+\begin{table*}[t]
+\centering
+\caption{Experimental setup per experiment}
+\label{tab:setup}
+\footnotesize
+\begin{tabular}{@{}p{2.0cm}p{2.9cm}p{2.8cm}p{1.8cm}p{0.9cm}p{2.4cm}p{2.4cm}@{}}
+\toprule
+Experiment & Data & Split / subsets & Policy & Seeds & Evaluation & Metric \\
+\midrule
+RQ1 ranking & Can-MH, Square-MH (300 each, 6 operators, 3 tiers) & all demonstrations & none & -- & -- & Spearman $\rho$ vs.\ tier; AUC better vs.\ worse \\
+RQ1 filtering & Square-MH & all 300; best, worst, random, tier oracle (200 each) & BC-RNN, 2000 epochs & 3 & 200 rollouts per checkpoint, shared initial states & success (last, best); paired bootstrap CI \\
+RQ1 scaling & Square-MH & nested random 30, 75, 150 & BC-RNN, 2000 epochs & 2 & as filtering & success vs.\ size \\
+RQ1 teleop labels & teleop sorting, 208 episodes & all & none & -- & -- & AUC vs.\ outcome label \\
+RQ2 spawn coverage & teleop sorting, 160 training episodes (640 spawns) & ACT training split & none & -- & $5\times5$ grid, 2000 spec samples & NN distance, count CV, flagged fraction \\
+RQ2 planted bias & teleop sorting, 195 episodes (780 spawns) & x-low (97), yaw-half (60) & none & 20 random subsets & 2000 spec samples & recall, false alarm, AUC \\
+RQ2 phase density & teleop sorting, pool 138 / val 35 episodes & ACT training / validation split & ACT (existing) & -- & open-loop error, 19{,}948 frames & per-phase medians; Spearman ($n=243$) \\
+RQ2 planted gap & Can-PH (200) & gap-train 100 ($y>$ median); full 200 & BC-RNN, 1000 epochs, last ckpt & 2 & $6\times6$ grid, 20 rollouts per cell & success per half and cell; $\rho$; threshold BA \\
+RQ3 selection & Can-PH (200) & base 60 + 30 from pool 140 & BC-RNN, 1000 epochs, last ckpt & 2 & $6\times6$ grid, 20 rollouts per cell & success per half \\
+RQ4 latent & as planted bias and phase density & as above & none (VAE, $\beta\in\{1,0.1,0\}$) & 20 random subsets & as above & AUC vs.\ kNN; phase order \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{RoboMimic and robosuite}
 Quality and filtering experiments use RoboMimic multi-human (MH) low-dimensional datasets, version 1.5 \cite{mandlekar2021robomimic}: Can-MH and Square-MH, 300 demonstrations each from six operators labelled in three skill tiers (better, okay, worse), 50 per operator. The policy is robomimic's BC-RNN with the published low-dimensional MH settings (RNN size 400, five-mode GMM head, sequence length 10, learning rate $10^{-4}$, batch size 100), trained for 2000 epochs of 100 steps. Success is measured in robosuite \cite{zhu2020robosuite} with 50 rollouts of horizon 500 every 50 epochs. These training-time evaluations are used only for monitoring and checkpoint saving. After training, two checkpoints of every run are re-evaluated with 200 rollouts on the same 200 initial states (seeds 100000--100199) for all runs: the last checkpoint (epoch 2000) and the best checkpoint, i.e.\ the last one robomimic saved as best by its 50-rollout evaluations. Differences between conditions are tested with a paired bootstrap over the shared initial states. Software: robomimic 0.5.0, robosuite 1.5.1, MuJoCo pinned to 3.2.6. Training ran on the BU Shared Computing Cluster, on GPU nodes where available and otherwise on CPU nodes with identical settings.
 
 Filtering conditions on Square-MH, each with three seeds: all 300 demonstrations; the 200 best by the four-feature score; the 200 worst; 200 random (subset seed equal to training seed); and a label oracle that keeps the better and okay tiers (200). The scaling curve uses nested random subsets of 30, 75, and 150 demonstrations with two seeds; the 300-demonstration point is the ``all'' condition.
 
-Planted-gap and pool-selection experiments use Can-PH (200 proficient demonstrations), so that success drops can be attributed to coverage rather than quality. The specification is robosuite's placement range shrunk by the can's radius: $x\in[-0.02,0.22]$\,m, $y\in[-0.42,-0.08]$\,m. The dataset is split at the median initial $y$ ($-0.260$\,m) into a 100-demonstration training set ($y$ above the median) and a 100-demonstration pool. Policies are trained for 1000 epochs and the last checkpoint is evaluated, because selecting the best checkpoint by training-time rollouts would select on the full spawn range and leak the gap. Evaluation places the can at the centre of each cell of a $6\times6$ grid over the specification after a seeded reset, with 20 rollouts per cell and seeds shared across policies. Two policies are compared, each with two training seeds: \emph{gap-train}, trained on the 100 demonstrations above the median, and \emph{full}, trained on all 200 as a control without a gap. Density is the spawn density of each policy's own training set ($k=5$, $x$ and $y$ scaled by the specification widths; the can is rotationally symmetric, so yaw is ignored).
+Planted-gap and pool-selection experiments use Can-PH (200 proficient demonstrations), so that success drops can be attributed to coverage rather than quality. The specification is robosuite's placement range shrunk by the can's radius: $x\in[-0.02,0.22]$\,m, $y\in[-0.42,-0.08]$\,m. The dataset is split at the median initial $y$ ($-0.260$\,m) into a 100-demonstration training set ($y$ above the median) and a 100-demonstration pool. The selection experiment (RQ3) splits Can-PH differently: a base set of 60 covered-side demonstrations and a pool of the remaining 140 (40 covered, 100 in the gap), so that a random draw is not forced into the gap. Policies are trained for 1000 epochs and the last checkpoint is evaluated, because selecting the best checkpoint by training-time rollouts would select on the full spawn range and leak the gap. Evaluation places the can at the centre of each cell of a $6\times6$ grid over the specification after a seeded reset, with 20 rollouts per cell and seeds shared across policies. Two policies are compared, each with two training seeds: \emph{gap-train}, trained on the 100 demonstrations above the median, and \emph{full}, trained on all 200 as a control without a gap. Density is the spawn density of each policy's own training set ($k=5$, $x$ and $y$ scaled by the specification widths; the can is rotationally symmetric, so yaw is ignored).
 
 \subsection{Teleoperated simulation data}
 The second data source is 208 episodes of a parcel-sorting task recorded by VR teleoperation in a MuJoCo simulation of a bimanual Franka setup. Each episode spawns four parcels (6$\times$6\,cm footprint, yaw symmetric under $90^\circ$ rotation) uniformly in $x\in[0.45,0.78]$\,m, $y\in[-0.30,0.30]$\,m, outside circular exclusion zones of radius 0.20\,m around two bins. Spawn poses are logged per episode. The training split of an existing ACT policy (160 episodes, 640 parcel spawns) is the coverage reference. These data are used offline only. Closed-loop evaluation in this simulator was not possible: the simulator changed after recording (Section~\ref{sec:limits}).
@@ -112,7 +164,7 @@ Jerk and gripper toggles again show $\rho=0.00$, and the learned ranker inverts 
 
 \textbf{Filtering.} Table~\ref{tab:a2} and Fig.~\ref{fig:a2} show BC-RNN success on Square-MH after re-evaluation. The re-evaluated numbers replace the training-time ones because the robomimic protocol reports the maximum over 40 noisy 50-rollout evaluations, which selects lucky checkpoints: for all 300 demonstrations, best success drops from 0.55 during training to 0.43 on fresh initial states. % results/a2_filtering_square.json: per_condition.all.best_success.mean = 0.553; results/a2_reeval_square.json: per_condition.all.best_success.mean = 0.427
 The last checkpoint involves no selection and is the primary number. On it, all 200-demonstration subsets lie within 0.01 of each other. The score-best set differs from the random set by $+0.005$ (95\% CI $[-0.045, +0.055]$), from the label oracle by $+0.007$ ($[-0.048, +0.062]$), and from the score-worst set by $+0.003$ ($[-0.048, +0.055]$). % results/a2_reeval_square.json: metrics.comparisons.*.last
-Every interval covers zero with a half-width of about 0.05, so a filtering effect larger than about five points is ruled out for this setup. These intervals resample initial states only and ignore training-seed variance, so they are optimistic. On the best checkpoint the score-worst set leads the score-best set by 0.08 ($[-0.132, -0.027]$), the opposite of the hypothesis; since this checkpoint is selected by noisy evaluations and the effect vanishes on the last checkpoint, it is not read as a real effect. % results/a2_reeval_square.json: comparisons.score_top200_minus_score_bottom200.best
+Every interval covers zero with a half-width of about 0.05, so a filtering effect larger than about five points is ruled out for this setup. These intervals resample initial states only and ignore training-seed variance, so they are optimistic. On the best checkpoint the score-worst set leads the score-best set by 0.08 ($[-0.132, -0.027]$), the opposite of the hypothesis. This checkpoint is selected by noisy evaluations, the interval excludes training-seed variance (standard deviations 0.10 and 0.04), and the effect is absent on the last checkpoint, so it is not read as robust. An alternative reading is that the longer demonstrations of worse operators contain more corrections, which can help a policy recover; this agrees with robomimic's finding that multi-human data helps despite the worse operators \cite{mandlekar2021robomimic}. % results/a2_reeval_square.json: comparisons.score_top200_minus_score_bottom200.best
 Even removing the worse-tier operators entirely does not help. The score-best set is not a copy of the oracle: it retains 34 worse-tier demonstrations and drops 30 okay-tier ones. % results/a2_masks_square.json (tier composition: top200 96/70/34, oracle 100/100/0)
 
 \begin{table}[t]
@@ -231,7 +283,7 @@ Some cells at the high-$y$ edge of the specification are weaker in both policies
 
 % ---------------------------------------------------------------
 \subsection{RQ3: Sufficiency and targeted selection}
-\placeholder{D1R. 50 demonstrations chosen from the 100-demonstration pool by density vs.\ 50 random, each added to the gap training set, two seeds; success overall, in the former gap, and outside it; fraction of selected demonstrations inside the gap; density maps before and after selection. Reference: the scaling curve (Fig.~\ref{fig:a2}) states what 50 additional random demonstrations are worth on average.}
+\placeholder{D1R. Base policy trained on 60 covered-side demonstrations; 30 more chosen from a pool of 140 (40 covered, 100 gap) by greedy lowest density vs.\ stratified random (15 per half); two seeds each plus base-only; success in the gap half, the covered half, and overall; fraction of selected demonstrations in the gap (targeted: 28 of 30); density maps before and after selection; check of the $0.4\times$ threshold ratio on the base policy. Reference: the scaling curve (Fig.~\ref{fig:a2}) states what additional random demonstrations are worth on average.}
 
 % ---------------------------------------------------------------
 \subsection{RQ4: Generality}
@@ -251,9 +303,18 @@ A task-agnostic latent therefore recovers the direction of both offline results,
 
 \textbf{Scope.} One policy class per environment (BC-RNN in robosuite, ACT for the teleoperated data), low-dimensional observations only, simulation only. The four-feature subset was selected on Can-MH; Square-MH is the only out-of-sample quality check. No influence-based reference such as CUPID was computed.
 
-\textbf{Beyond tabletop manipulation.} The pipeline assumes that a task can be declared as a distribution over initial conditions. For humanoid and loco-manipulation data this distribution is larger but still explicit: object poses, the robot's base pose relative to them, terrain parameters, commanded velocities, and disturbances. In reinforcement-learning pipelines it already exists as the domain-randomization and curriculum ranges. The spawn density and its relative threshold apply unchanged to such a specification, only with more dimensions, and they would show the same thing they showed here: which part of the declared range the collected data never visited. The trajectory-state density transfers less directly. Its hand-picked gripper-relative state has no obvious whole-body counterpart, and contact phases such as footholds or two-hand grasps would replace the single grasp. This motivates a learned latent state over observation-action windows. The phase result also carries over: contact-rich phases are likely dense and still fail, so coverage there must be read together with a tolerance or sufficiency signal. Quality features based on duration and hesitation would penalize balance recoveries, which look poor kinematically but are exactly the data a whole-body policy needs. None of this was tested; it marks where the diagnostics would need to change.
-
 % ---------------------------------------------------------------
+\section{Future Work}
+\textbf{Yaw-aware latent input.} The learned density misses most of the yaw bias because parcel yaw is 2 of 15 numbers per frame while the end-effector pose dominates the window. A spawn-only input, the object pose relative to the end effector without the end-effector pose, or a weighting that gives yaw the same share as position, would test this explanation directly. If the latent then matches the hand-picked kNN density, the method no longer needs a state chosen per task.
+
+\textbf{Tolerance-weighted density and a policy-side sufficiency signal.} The phase result shows that density alone cannot flag a covered region in which the required precision is high. Weighting density by the tolerance of each phase, or combining it with the disagreement of a small policy ensemble trained in minutes, would turn the covered-but-thin label into a measured quantity rather than a category.
+
+\textbf{Diffusion policies.} All closed-loop results use BC-RNN. Diffusion Policy \cite{chi2023diffusion} models multimodal action distributions and may generalize differently beyond its data. Repeating the planted-gap experiment with it would show whether the density--success relation and the $0.4\times$ threshold ratio depend on the policy class.
+
+\textbf{Hardware.} Every experiment here runs in simulation, where initial conditions are exact and rollouts are cheap. On a real setup the specification must be measured, demonstrations cost operator time, and evaluation is limited to tens of rollouts. The relevant test is a collection campaign in which the diagnostic proposes start states and the cost per percentage point of success is compared with uniform collection. The simulator drift observed here also argues for pinning hardware and software versions with every dataset.
+
+\textbf{Humanoid and loco-manipulation specifications.} The pipeline assumes that a task can be declared as a distribution over initial conditions. For humanoid and loco-manipulation data this distribution is larger but still explicit: object poses, the robot's base pose relative to them, terrain parameters, commanded velocities, and disturbances. In reinforcement-learning pipelines it already exists as the domain-randomization and curriculum ranges. The spawn density and its relative threshold apply unchanged to such a specification, only with more dimensions. The trajectory-state density transfers less directly: contact phases such as footholds or two-hand grasps replace the single grasp, and they are likely dense and still fail, so coverage there must be read together with a tolerance or sufficiency signal. Quality features based on duration and hesitation would penalize balance recoveries, which look poor kinematically but are exactly the data a whole-body policy needs.
+
 \section{Conclusion}
 \placeholder{written last. Draft: a trajectory-only score recovers operator skill but does not improve a data-limited policy by filtering; density over the task specification detects planted bias and separates coverage failures from precision failures; C3R and D1R outcomes; when to stop collecting.}
 

@@ -27,3 +27,10 @@ Date 2026-12-03. Files: `report/main.tex`, `report/refs.bib`, `report/figures/` 
 - Abstract and contributions rewritten with actual findings.
 - Compiles to 8 pages. Remaining placeholders: D1R (abstract sentence, contribution bullet, RQ3, threshold-ratio check), sufficiency method detail, A5b, conclusion.
 - Merge note: e1-report cites results/c3r_planted_gap.json and C2 JSONs that are not on this branch; they arrive with Alex's merge of c3r-planted-gap and origin/main.
+
+## Update 2026-12-04 night (branch e1-report, after the final-guidelines planning update)
+- Tasks (1)-(3) of the planning message were already done in 020e98d (C3R subsection + figure, abstract/contributions, C2 paragraph with lower-sensitivity wording and the input-representation explanation); checked against main, unchanged.
+- (4) Rubric alignment: Method rewritten with equations (feature definitions incl. grasp-point path-ratio reference and projected-velocity reversals, z-scored log1p score, kNN density as inverse MEAN distance to k neighbours with wrapped yaw, relative p10 threshold, VAE objective, greedy lowest-density selection + stratified random); one paragraph naming the learning components and stating the project is not a reproduction of an existing repo (code link in a footnote). New setup overview table (table*, one row per experiment: data, split, policy, seeds, evaluation, metric). New Future Work section (yaw-aware latent input, tolerance-weighted density + ensemble sufficiency signal, diffusion policies, hardware, humanoid/loco-manipulation spec); the humanoid paragraph moved there from Limitations.
+- Fixes from decisions: best-checkpoint anomaly now carries the alternative reading (decision 115); D1R text and placeholders updated to the new design (base 60, pool 140, budget 30, stratified random).
+- Correction: the earlier draft described the density as inverse distance to the k-th neighbour; the code uses the inverse mean distance over k neighbours (coverage.knn_density). Fixed.
+- 10 pages now; D1R and conclusion will add ~0.5 page. Remaining placeholders: D1R (abstract sentence, contribution bullet, RQ3, threshold-ratio check), A5b, conclusion.
