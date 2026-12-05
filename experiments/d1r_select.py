@@ -55,12 +55,15 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--random-seeds", type=int, nargs="+", default=[0, 1])
     ap.add_argument("--subsets-dir", type=Path, default=ROOT / "configs" / "subsets")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "d1r_selection.json")
+    ap.add_argument("--out", type=Path, default=None, help="default results/d1r_selection{tag}.json")
+    ap.add_argument("--tag", default="", help="suffix for mask, id-list and output names, e.g. _b10 for a budget sweep")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--stratified", action="store_true", help="random picks split half/half between the covered and gap halves of the pool")
     ap.add_argument("--base-covered", type=int, default=None,
                     help="option (b): base = this many random covered-side demos; the rest of the covered side joins the pool")
     args = ap.parse_args()
+    if args.out is None:
+        args.out = ROOT / "results" / f"d1r_selection{args.tag}.json"
 
     spec = cov.load_spec(args.spec)
     scale, periods = cov.spawn_metric(spec)
@@ -107,8 +110,8 @@ def main() -> None:
     args.subsets_dir.mkdir(parents=True, exist_ok=True)
     for name, sel in selections.items():
         ids = [pool_ids[i] for i in sel["picks"]]
-        masks[f"d1r_{name}"] = train_ids + ids
-        (args.subsets_dir / f"d1r_{name}.txt").write_text("\n".join(ids) + "\n")
+        masks[f"d1r_{name}{args.tag}"] = train_ids + ids
+        (args.subsets_dir / f"d1r_{name}{args.tag}.txt").write_text("\n".join(ids) + "\n")
         gap_frac = float(np.mean([in_gap(pool[i]) for i in sel["picks"]]))
         after = np.vstack([train, pool[sel["picks"]]])
         summary[name] = {"n_picks": len(ids), "n_train_total": len(train_ids) + len(ids), "fraction_in_gap": gap_frac,
@@ -131,7 +134,7 @@ def main() -> None:
         "date": _dt.date.today().isoformat(),
         "git": git_sha(),
         "config": {"hdf5": args.hdf5.name, "budget": args.budget, "k": args.k, "spec": args.spec.name, "base": "c3r_gap_train" if args.base_covered is None else f"{args.base_covered} random covered-side demos (mask d1r_base)",
-                   "pool": "c3r_pool" if args.base_covered is None else "rest of the covered side + c3r_pool", "density": "C1 kNN spawn density on (x, y) scaled by spec widths", "random_seeds": args.random_seeds, "random_stratified": bool(args.stratified)},
+                   "pool": "c3r_pool" if args.base_covered is None else "rest of the covered side + c3r_pool", "density": "C1 kNN spawn density on (x, y) scaled by spec widths", "random_seeds": args.random_seeds, "random_stratified": bool(args.stratified), "tag": args.tag},
         "metrics": {"n_pool": len(pool), "n_pool_in_gap": int(sum(in_gap(p) for p in pool)), "per_selection": summary},
         "selections": selections,
         "per_item": [{"episode_id": pid, "x": float(p[0]), "y": float(p[1]), "in_gap": in_gap(p), "base_density": float(d),

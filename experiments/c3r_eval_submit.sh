@@ -23,5 +23,5 @@ REPO="${SGE_O_WORKDIR:-$PWD}"
 
 echo "task $SGE_TASK_ID host $(hostname) start $(date -Is)"
 EVAL_ROOT="${EVAL_ROOT:-$A2_ROOT/c3r}"
-python "$REPO/experiments/c3r_eval_grid.py" run --root "$EVAL_ROOT" --task-id "$SGE_TASK_ID" --grid "$REPO/configs/grids/can_6x6.yaml" < /dev/null
+python "$REPO/experiments/c3r_eval_grid.py" run --root "$EVAL_ROOT" --task-id "$SGE_TASK_ID" --grid "${GRID:-$REPO/configs/grids/can_6x6.yaml}" < /dev/null
 echo "end $(date -Is)"

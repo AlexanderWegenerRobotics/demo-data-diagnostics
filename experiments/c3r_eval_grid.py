@@ -35,6 +35,16 @@ def make_grid(spec_path: Path, out: Path, nx: int, ny: int) -> None:
     print(f"wrote {len(entries)} cells to {out}")
 
 
+def make_subgrid(src: Path, out: Path, max_y: float) -> None:
+    """Keep the cells of an existing grid with y <= max_y; grid_index (and so the rollout seeds) unchanged."""
+    g = yaml.safe_load(src.read_text())
+    g["entries"] = [e for e in g["entries"] if e["position"][1] <= max_y + 1e-9]
+    g["subset_of"] = src.name
+    g["subset"] = f"y <= {max_y}"
+    out.write_text(yaml.safe_dump(g, sort_keys=False))
+    print(f"wrote {len(g['entries'])} of the cells of {src.name} to {out}")
+
+
 def read_grid(path: Path) -> list[dict]:
     return yaml.safe_load(path.read_text())["entries"]
 
@@ -102,6 +112,10 @@ def main() -> None:
     r.add_argument("--grid", type=Path, default=ROOT / "configs" / "grids" / "can_6x6.yaml")
     r.add_argument("--n", type=int, default=20)
     r.add_argument("--checkpoint", default="last", help="'last' or a checkpoint path")
+    s_ = sub.add_parser("subgrid")
+    s_.add_argument("--src", type=Path, default=ROOT / "configs" / "grids" / "can_6x6.yaml")
+    s_.add_argument("--out", type=Path, default=ROOT / "configs" / "grids" / "can_6x6_gap_plus1.yaml")
+    s_.add_argument("--max-y", type=float, required=True)
     v = sub.add_parser("render")
     v.add_argument("--checkpoint", type=Path, required=True)
     v.add_argument("--grid", type=Path, default=ROOT / "configs" / "grids" / "can_6x6.yaml")
@@ -110,6 +124,8 @@ def main() -> None:
     a = ap.parse_args()
     if a.mode == "grid":
         make_grid(a.spec, a.out, a.nx, a.ny)
+    elif a.mode == "subgrid":
+        make_subgrid(a.src, a.out, a.max_y)
     elif a.mode == "run":
         run_one(a.root, a.task_id, a.grid, a.n, a.checkpoint)
     else:
