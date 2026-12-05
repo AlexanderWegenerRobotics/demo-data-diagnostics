@@ -1,5 +1,5 @@
 #!/bin/bash -l
-# C3R grid evaluation on CPU nodes: one array task per C3R run (last checkpoint), 36 cells x 20 rollouts.
+# Grid evaluation on CPU nodes: one array task per run in $EVAL_ROOT/runs.json (default $A2_ROOT/c3r; D1R: -v EVAL_ROOT=$A2_ROOT/d1r), last checkpoint, 36 cells x 20 rollouts.
 #
 # Submit (after the 4 C3R trainings are complete):
 #   qsub -P rlvn -t 1-4 -o $A2_ROOT/c3r/sge_logs -v A2_ROOT=$A2_ROOT experiments/c3r_eval_submit.sh
@@ -22,5 +22,6 @@ export OMP_NUM_THREADS="${NSLOTS:-4}"
 REPO="${SGE_O_WORKDIR:-$PWD}"
 
 echo "task $SGE_TASK_ID host $(hostname) start $(date -Is)"
-python "$REPO/experiments/c3r_eval_grid.py" run --root "$A2_ROOT/c3r" --task-id "$SGE_TASK_ID" --grid "$REPO/configs/grids/can_6x6.yaml" < /dev/null
+EVAL_ROOT="${EVAL_ROOT:-$A2_ROOT/c3r}"
+python "$REPO/experiments/c3r_eval_grid.py" run --root "$EVAL_ROOT" --task-id "$SGE_TASK_ID" --grid "$REPO/configs/grids/can_6x6.yaml" < /dev/null
 echo "end $(date -Is)"
