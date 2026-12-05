@@ -23,7 +23,7 @@ Email: wegener@bu.edu}}
 
 % ---------------------------------------------------------------
 \begin{abstract}
-Imitation learning policies are trained on teleoperated demonstrations, and collecting them is the dominant cost of the pipeline. Whether a dataset is sufficient is usually judged by training a policy and evaluating it. This report studies three offline diagnostics that act on the dataset and a declared task specification before the target policy is trained: a policy-free quality score per demonstration, a density-based coverage map over the task specification, and a sufficiency signal for placing the next collection batch. On RoboMimic multi-human data, a score built from four trajectory features (duration, path-length ratio, pauses, velocity reversals) ranks demonstrations by operator skill tier with Spearman $\rho=0.73$ on Can and $\rho=0.69$ on Square, using identical features. Filtering the Square dataset from 300 to 200 demonstrations by this score, by random choice, or by the operator labels themselves yields the same BC-RNN success within seed noise, while the scaling curve still rises at 300 demonstrations; in this data-limited regime the score is useful for flagging, not for discarding. On 208 teleoperated episodes from a MuJoCo simulation of a Franka arm, the coverage density detects a planted bias in the spawn distribution, and a phase-resolved analysis shows that the policy's grasp errors are not a coverage problem: the grasp phase is among the densest phases of the data. \placeholder{one sentence each on the planted-gap result (C3R) and targeted-vs-random selection (D1R).}
+Imitation learning policies are trained on teleoperated demonstrations, and collecting them is the dominant cost of the pipeline. Whether a dataset is sufficient is usually judged by training a policy and evaluating it. This report studies diagnostics that act on the dataset and a declared task specification before the target policy is trained: a policy-free quality score per demonstration, a density-based coverage map over the specification, and a sufficiency signal for placing the next collection batch. A score built from four trajectory features ranks RoboMimic demonstrations by operator skill tier with Spearman $\rho=0.73$ on Can and $0.69$ on Square, using the same features. Filtering Square from 300 to 200 demonstrations by this score, at random, or by the operator labels gives the same BC-RNN success, because the policy is data-limited; the score is useful for flagging, not for discarding. With a coverage gap planted in Can-PH, the spawn density of the training set predicts per-cell policy success ($\rho=0.87$, against $0.18$ without a gap), and success falls gradually as density falls into the gap. On 208 teleoperated episodes from a MuJoCo simulation of a bimanual Franka setup, the same density with a threshold taken from the dataset itself detects planted biases in the spawn distribution. A phase-resolved analysis shows that the policy's grasp errors occur in the densest open-gripper phase, so they are a precision problem, not a coverage problem. A learned VAE latent points to the same conclusions at lower sensitivity. \placeholder{one sentence on targeted vs.\ random selection (D1R).}
 \end{abstract}
 
 % ---------------------------------------------------------------
@@ -34,12 +34,12 @@ This project asks how much of that decision can be made offline. Three failure m
 
 The contributions are findings, including negative ones:
 \begin{itemize}
-\item A policy-free quality score from four trajectory features recovers operator skill tiers on two RoboMimic tasks with the same features ($\rho=0.73$, $0.69$). Jerk and gripper toggles carry no tier signal.
-\item Filtering by this score, by random choice, or by the operator labels does not change BC-RNN success on Square-MH. The scaling curve has no plateau at 300 demonstrations, so quantity dominates selection in this regime.
-\item On teleoperated simulation data, outcome labels record task completion, not demonstration quality, and cannot validate a quality score.
-\item A kNN density over the task specification detects a planted bias in the spawn distribution of existing teleoperated episodes without retraining.
-\item The grasp-phase errors of an ACT policy coincide with the densest part of the data, not the sparsest. The failure is one of precision (sufficiency), not coverage, which supports keeping the two diagnostics separate.
-\item \placeholder{C3R: whether spawn density predicts the success drop in a planted gap on Can-PH.}
+\item Ranking works without a policy. Four trajectory features (duration, path-length ratio, pauses, reversals) recover operator skill tiers on two RoboMimic tasks with the same features ($\rho=0.73$, $0.69$). Jerk and gripper toggles carry no tier signal. Outcome labels of teleoperated data record completion, not quality, and cannot replace tiers as a reference.
+\item Filtering does not work in a data-limited regime. Keeping the best 200 of 300 Square-MH demonstrations by the score, by random choice, or by the operator labels gives the same BC-RNN success within about five points, while the scaling curve still rises at 300 demonstrations.
+\item Density predicts policy failure on a planted gap. A policy trained on one half of Can-PH succeeds 0.51 in the uncovered half and 0.93 in the covered half; per grid cell, density and success correlate at $\rho=0.87$, against $0.18$ for a control without a gap. The default relative threshold flags the whole gap and misses no failing cell.
+\item Planted-bias detection works on real teleoperation data, provided the threshold is relative to the dataset being diagnosed. A threshold copied from another dataset raises false alarms over large parts of the specification.
+\item The grasp-phase errors of an ACT policy occur in the densest open-gripper phase of the data. They are a precision (sufficiency) failure, not a coverage failure, which supports keeping the two diagnostics separate.
+\item A learned VAE latent over observation windows detects the same planted biases and reproduces the phase result, at lower sensitivity than the hand-picked state.
 \item \placeholder{D1R: whether 50 demonstrations chosen by density beat 50 random ones from the same pool.}
 \end{itemize}
 
@@ -67,7 +67,7 @@ The task specification is a distribution over initial conditions, here the spawn
 
 A query is labelled uncovered if its density falls below the 10th percentile of the dataset's own leave-one-out densities. The threshold is relative and is recomputed for every dataset; no absolute value is carried between datasets. Queries inside exclusion zones are labelled excluded, not uncovered.
 
-A second density operates on trajectory states rather than initial conditions: the pose of the nearest object relative to the end effector, its relative yaw, and the gripper opening, per arm. Densities along an episode are computed leave-one-episode-out. Frames in which an arm is idle (less than 1\,cm of motion within 2\,s) are excluded. \placeholder{C2: VAE latent density over observation-action windows as the task-agnostic variant, if it lands.}
+A second density operates on trajectory states rather than initial conditions: the pose of the nearest object relative to the end effector, its relative yaw, and the gripper opening, per arm. Densities along an episode are computed leave-one-episode-out. Frames in which an arm is idle (less than 1\,cm of motion within 2\,s) are excluded. A task-agnostic variant replaces the hand-picked state by a learned one. A variational autoencoder (two hidden layers of 256 units, latent dimension 8) is trained on windows of 10 frames of end-effector pose, gripper opening, and the nearest object's pose relative to the end effector. Density is then the same kNN density, computed in the latent space.
 
 \subsection{Sufficiency}
 Coverage answers whether data exists near a condition; sufficiency asks whether more data there would still help. Two instruments are used. The first is a data-scaling curve on random subsets, which states what an additional batch of random demonstrations is worth on average. The second is pool-based selection: a held-out pool of demonstrations stands in for data that could be collected, and a fixed budget is drawn from it either greedily by lowest density under the current training set, recomputing after each pick, or uniformly at random. \placeholder{D1R: final selection rule and whether a proxy-ensemble variant was run.}
@@ -83,7 +83,7 @@ Quality and filtering experiments use RoboMimic multi-human (MH) low-dimensional
 
 Filtering conditions on Square-MH, each with three seeds: all 300 demonstrations; the 200 best by the four-feature score; the 200 worst; 200 random (subset seed equal to training seed); and a label oracle that keeps the better and okay tiers (200). The scaling curve uses nested random subsets of 30, 75, and 150 demonstrations with two seeds; the 300-demonstration point is the ``all'' condition.
 
-Planted-gap and pool-selection experiments use Can-PH (200 proficient demonstrations), so that success drops can be attributed to coverage rather than quality. The specification is robosuite's placement range shrunk by the can's radius: $x\in[-0.02,0.22]$\,m, $y\in[-0.42,-0.08]$\,m. The dataset is split at the median initial $y$ ($-0.260$\,m) into a 100-demonstration training set ($y$ above the median) and a 100-demonstration pool. Policies are trained for 1000 epochs and the last checkpoint is evaluated, because selecting the best checkpoint by training-time rollouts would select on the full spawn range and leak the gap. Evaluation places the can on a $6\times6$ grid over the specification after a seeded reset. \placeholder{C3R: rollouts per cell, seeds, final run list.}
+Planted-gap and pool-selection experiments use Can-PH (200 proficient demonstrations), so that success drops can be attributed to coverage rather than quality. The specification is robosuite's placement range shrunk by the can's radius: $x\in[-0.02,0.22]$\,m, $y\in[-0.42,-0.08]$\,m. The dataset is split at the median initial $y$ ($-0.260$\,m) into a 100-demonstration training set ($y$ above the median) and a 100-demonstration pool. Policies are trained for 1000 epochs and the last checkpoint is evaluated, because selecting the best checkpoint by training-time rollouts would select on the full spawn range and leak the gap. Evaluation places the can at the centre of each cell of a $6\times6$ grid over the specification after a seeded reset, with 20 rollouts per cell and seeds shared across policies. Two policies are compared, each with two training seeds: \emph{gap-train}, trained on the 100 demonstrations above the median, and \emph{full}, trained on all 200 as a control without a gap. Density is the spawn density of each policy's own training set ($k=5$, $x$ and $y$ scaled by the specification widths; the can is rotationally symmetric, so yaw is ignored).
 
 \subsection{Teleoperated simulation data}
 The second data source is 208 episodes of a parcel-sorting task recorded by VR teleoperation in a MuJoCo simulation of a bimanual Franka setup. Each episode spawns four parcels (6$\times$6\,cm footprint, yaw symmetric under $90^\circ$ rotation) uniformly in $x\in[0.45,0.78]$\,m, $y\in[-0.30,0.30]$\,m, outside circular exclusion zones of radius 0.20\,m around two bins. Spawn poses are logged per episode. The training split of an existing ACT policy (160 episodes, 640 parcel spawns) is the coverage reference. These data are used offline only. Closed-loop evaluation in this simulator was not possible: the simulator changed after recording (Section~\ref{sec:limits}).
@@ -195,9 +195,39 @@ Low-density frames are fast-motion frames, where any prediction error is large; 
 \label{fig:c4phase}
 \end{figure*}
 
-\textbf{Planted gap in Can-PH.} \placeholder{C3R. Success over the $6\times6$ grid for gap-trained vs.\ full-data policies; spawn density of the gap-trained set on the same grid; whether density predicts the success drop (correlation, and success inside vs.\ outside the gap); calibration of the 10th-percentile threshold against measured success. Figure: results/c3r\_*.png.}
+\textbf{Planted gap in Can-PH.} The teleoperated data offers no gap to test against policy success, so a gap is planted in Can-PH. Table~\ref{tab:c3r} shows success in the two halves of the specification. The gap-trained policy succeeds 0.51 where it has no data and 0.93 where it has. The control, trained on both halves, shows no such drop (0.97 and 0.93). % results/c3r_planted_gap.json: metrics.per_condition.*.region (branch c3r-planted-gap 9c46053)
 
-\placeholderfig{C3R: success map and density map over the Can-PH grid.}
+\begin{table}[t]
+\centering
+\caption{Can-PH planted gap: success per half of the specification (pooled over 2 seeds $\times$ 18 cells $\times$ 20 rollouts, Wilson 95\% CI) and per-cell Spearman correlation of density with success}
+\label{tab:c3r}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Policy & gap half & covered half & $\rho$ (36 cells) \\
+\midrule
+gap-train & 0.51 [0.47, 0.54] & 0.93 [0.91, 0.95] & 0.87 \\
+full (control) & 0.97 [0.96, 0.98] & 0.93 [0.91, 0.95] & 0.18 \\
+\bottomrule
+\end{tabular}
+% results/c3r_planted_gap.json: per_condition.{gap_train,full200}.region.{in_gap,out_of_gap}.success, wilson95; spearman_density_vs_success
+\end{table}
+
+Per grid cell, the density of the policy's own training spawns predicts its success: $\rho=0.87$ ($p=4\cdot10^{-12}$, $n=36$) for the gap-trained policy, against $\rho=0.18$ ($p=0.29$) for the control (Fig.~\ref{fig:c3r}). % results/c3r_planted_gap.json: per_condition.*.spearman_density_vs_success
+The drop is gradual, not a cliff at the median. Moving into the gap, mean success per grid column falls from 0.77 to 0.49 to 0.25 as mean density falls from 8.2 to 3.7 to 2.3; the covered columns reach 0.90--0.95 at densities of 14.6--16.4. % column means computed from results/c3r_planted_gap.json per_item (condition gap_train), pooled over seeds and the 6 cells of each y column
+The policy therefore generalizes about one grid column (5.7\,cm) beyond its data, and density tracks this decay.
+
+\textbf{Threshold calibration.} The default relative threshold (10th percentile of the training set's leave-one-out densities, 10.5) marks 19 of 36 cells: all 18 gap cells and one covered cell with density 9.9 and success 0.97. It misses none of the 9 cells in which success is below 0.5. % results/c3r_planted_gap.json: gap_train.relative_threshold_p10, cells_below_relative_threshold, calibrated_threshold.n_fail_cells; per_item
+It also marks the first gap column, where success is still 0.77. As a signal for where to collect, this is the safe direction of error. As a prediction of where the policy fails, it is conservative: the threshold that best separates cells below 0.5 success is 3.95, about $0.4\times$ the default, with a balanced accuracy of 0.96. % results/c3r_planted_gap.json: gap_train.calibrated_threshold, calibrated_over_relative = 0.377
+This threshold is calibrated on the same grid on which it is evaluated, so it is optimistic. The base policy of the selection experiment (RQ3), trained on a different subset, provides an out-of-sample check of the ratio. \placeholder{D1R: does the $0.4\times$ ratio hold on the D1R base policy?} In the control the default threshold marks only 3 cells, all with success of at least 0.80. % results/c3r_planted_gap.json: full200.cells_below_relative_threshold
+Some cells at the high-$y$ edge of the specification are weaker in both policies without a dip in density; failures caused by the workspace edge are not explained by coverage.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{c3r_planted_gap_gap_train.png}
+\caption{Planted gap in Can-PH, policy trained on demonstrations with $y$ above the median (dashed line). Left: success per grid cell (2 seeds $\times$ 20 rollouts). Middle: spawn density of the training set, training spawns as dots. Right: density against success per cell, with the default relative threshold (dashed) and the calibrated threshold (dotted).}
+\label{fig:c3r}
+\end{figure*}
 
 % ---------------------------------------------------------------
 \subsection{RQ3: Sufficiency and targeted selection}
@@ -205,7 +235,10 @@ Low-density frames are fast-motion frames, where any prediction error is large; 
 
 % ---------------------------------------------------------------
 \subsection{RQ4: Generality}
-The quality features and the coverage code run unchanged on three data sources: Can-MH, Square-MH, and the bimanual teleoperated sorting data. All three are read through one loader into a common episode format, and task knowledge enters only through the specification file. The quality score transfers from Can to Square with nearly the same correlation and the same uninformative features. On the teleoperated data the score cannot be validated with the labels available (RQ1). \placeholder{C2: VAE latent density vs.\ kNN density on the C4 subsets and grid queries (recall, false alarms), if done.}
+The quality features and the coverage code run unchanged on three data sources: Can-MH, Square-MH, and the bimanual teleoperated sorting data. All three are read through one loader into a common episode format, and task knowledge enters only through the specification file. The quality score transfers from Can to Square with nearly the same correlation and the same uninformative features. On the teleoperated data the score cannot be validated with the labels available (RQ1). The learned latent density was run on the same planted-bias subsets, random controls, and queries as the kNN density. It detects both biases and beats every one of 20 size-matched random subsets for each, but with less separation: AUC 0.65 against 0.71 for kNN on the x-low bias, and 0.57 against 0.89 on the yaw-half bias. % results/c2_vae_density.json: bias.*.vae.samples.auc_low_density_is_removed, vae_fraction_controls_with_auc_ge_subset = 0, knn_c4
+Lowering the weight $\beta$ of the KL term to 0.1 does not improve detection (0.61 and 0.58). The likely cause is the input: parcel yaw is 2 of 15 numbers per frame, while the end-effector pose dominates. % results/c2_vae_density_beta0.1.json
+For the phases, the latent confirms that the grasp is not the density minimum and that carrying is the densest phase. With $\beta=0.1$ it also ranks the grasp as the densest open-gripper phase, as the kNN density does. % results/c2_vae_density.json, c2_vae_density_beta0.1.json: phase.order_vae_low_to_high
+A task-agnostic latent therefore recovers the direction of both offline results, at lower sensitivity than a state chosen for the task.
 
 % ---------------------------------------------------------------
 \section{Limitations and Lessons}
