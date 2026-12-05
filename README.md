@@ -15,7 +15,7 @@ Imitation-learning teams usually find out that a demonstration dataset is not go
 | Can demo quality be scored without a policy? | Can-MH, Square-MH, 300 demos, 3 operator tiers | ρ = 0.73 / 0.69 vs. tiers from 4 trajectory features (duration, path ratio, pauses, reversals) |
 | Does filtering by that score help? | BC-RNN on Square-MH, 5 subsets × 3 seeds, 200 rollouts per checkpoint | No: all 200-demo subsets within ±0.01; success still rising at 300 demos |
 | Does coverage density predict failure? | Can-PH, policy trained on one half of the spawn range | Yes: 0.51 vs. 0.93 success, ρ = 0.87 per cell; no effect without the gap |
-| Does collecting where density is low beat random? | Can-PH, 30 demos chosen by density vs. at random | in progress |
+| Does collecting where density is low beat random? | Can-PH, base of 60 demos + 30 chosen by density vs. at random, 2 seeds | Both close the gap (0.47 → 0.90 targeted, 0.86 random); targeted is +0.03 overall and more consistent across seeds, not resolved with 2 seeds |
 
 ## Setup
 

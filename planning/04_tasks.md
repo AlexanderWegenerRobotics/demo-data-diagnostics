@@ -21,7 +21,7 @@ Implementation chats edit only their own row's status and the "result" column.
 | C4 | C | No-teleop RQ2 checks: (i) planted-bias detection by subsetting existing episodes, (ii) trajectory-state density per task phase vs. ACT per-phase error from teleop-policy eval_by_phase | C1 | done (2026-12-02, results/C4_results.md); (i) rerun pending relpos_v3 eval_by_phase | bias detection: yaw AUC 0.89 (random 0.44), x AUC 0.71; grasp is NOT the density minimum and ACT error does NOT peak there (precision, not coverage) |
 | C3 | C | Teleop-sim boundary grid (original) | — | cut (2026-12-03): no usable checkpoint exists; replaced by C3R | |
 | C3R | C | Planted gap in robosuite Can-PH (RQ2) | A2 setup | done (2026-12-04, results/C3R_results.md) | ρ=0.87 density vs success; gap 0.51 vs covered 0.93; control ρ=0.18; threshold best at 0.4× default |
-| D1R | D | Pool-based targeted vs. stratified-random selection in Can-PH, 6 runs | C3R | in-progress (A2 chat, 2026-12-04): trainings done (job 9103163, 6/6); grid eval running overnight | targeted picks 28/30 in gap vs 15/30 stratified random; analysis also checks the C3R 0.4× threshold ratio on the D1R base policy |
+| D1R | D | Pool-based targeted vs. stratified-random selection in Can-PH, 6 runs | C3R | done (2026-12-05, results/D1R_results.md) | gap success base 0.47 → targeted 0.90 / random 0.86; overall 0.65 → 0.89 / 0.85 (2 seeds; targeted std 0.004 vs random 0.054). Targeted picks 28/30 in gap. C3R 0.38× threshold ratio does not transfer (0.82× here); relative p10 kept as default |
 | D2 | D | (merged into D1) | — | cut | |
 | D3 | D | (merged into D1) | — | cut | |
 | D4 | D | Proxy ensemble as second selection strategy | D1R | cut (2026-12-04) | |
