@@ -1,0 +1,463 @@
+{
+ "experiment": "d1r_budget_sweep",
+ "date": "2026-12-07",
+ "git": "f400d9b",
+ "config": {
+  "grid": "can_6x6_gap_plus1.yaml",
+  "n_cells": 24,
+  "gap_cells": [
+   0,
+   1,
+   2,
+   6,
+   7,
+   8,
+   12,
+   13,
+   14,
+   18,
+   19,
+   20,
+   24,
+   25,
+   26,
+   30,
+   31,
+   32
+  ],
+  "covered_cells": [
+   3,
+   9,
+   15,
+   21,
+   27,
+   33
+  ],
+  "median_y": -0.25997617717524735,
+  "budgets": [
+   0,
+   10,
+   20,
+   30
+  ],
+  "note": "budget 0 = base policy (shared by both strategies); budget-30 and base runs restricted to the same cells and seeds"
+ },
+ "metrics": {
+  "curve": {
+   "targeted": [
+    {
+     "budget": 0,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.4652777777777778,
+      "std": 0.11981531570105393,
+      "per_seed": [
+       0.38055555555555554,
+       0.55
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9208333333333334,
+      "std": 0.0412478955692152,
+      "per_seed": [
+       0.95,
+       0.8916666666666667
+      ]
+     },
+     "all_cells": {
+      "mean": 0.5791666666666666,
+      "std": 0.07954951288348655,
+      "per_seed": [
+       0.5229166666666667,
+       0.6354166666666666
+      ]
+     }
+    },
+    {
+     "budget": 10,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.775,
+      "std": 0.05499719409228699,
+      "per_seed": [
+       0.8138888888888889,
+       0.7361111111111112
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9083333333333333,
+      "std": 0.058925565098878904,
+      "per_seed": [
+       0.8666666666666667,
+       0.95
+      ]
+     },
+     "all_cells": {
+      "mean": 0.8083333333333333,
+      "std": 0.026516504294495515,
+      "per_seed": [
+       0.8270833333333333,
+       0.7895833333333333
+      ]
+     }
+    },
+    {
+     "budget": 20,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.8680555555555556,
+      "std": 0.025534411542847538,
+      "per_seed": [
+       0.8861111111111111,
+       0.85
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9333333333333333,
+      "std": 0.01178511301977575,
+      "per_seed": [
+       0.925,
+       0.9416666666666667
+      ]
+     },
+     "all_cells": {
+      "mean": 0.884375,
+      "std": 0.016204530402191733,
+      "per_seed": [
+       0.8958333333333334,
+       0.8729166666666667
+      ]
+     }
+    },
+    {
+     "budget": 30,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.9041666666666667,
+      "std": 0.005892556509887875,
+      "per_seed": [
+       0.9,
+       0.9083333333333333
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9291666666666667,
+      "std": 0.017677669529663705,
+      "per_seed": [
+       0.9166666666666666,
+       0.9416666666666667
+      ]
+     },
+     "all_cells": {
+      "mean": 0.9104166666666667,
+      "std": 0.008838834764831813,
+      "per_seed": [
+       0.9041666666666667,
+       0.9166666666666666
+      ]
+     }
+    }
+   ],
+   "random": [
+    {
+     "budget": 0,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.4652777777777778,
+      "std": 0.11981531570105393,
+      "per_seed": [
+       0.38055555555555554,
+       0.55
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9208333333333334,
+      "std": 0.0412478955692152,
+      "per_seed": [
+       0.95,
+       0.8916666666666667
+      ]
+     },
+     "all_cells": {
+      "mean": 0.5791666666666666,
+      "std": 0.07954951288348655,
+      "per_seed": [
+       0.5229166666666667,
+       0.6354166666666666
+      ]
+     }
+    },
+    {
+     "budget": 10,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.6847222222222222,
+      "std": 0.025534411542847538,
+      "per_seed": [
+       0.6666666666666666,
+       0.7027777777777777
+      ]
+     },
+     "covered_column": {
+      "mean": 0.8416666666666667,
+      "std": 0.0,
+      "per_seed": [
+       0.8416666666666667,
+       0.8416666666666667
+      ]
+     },
+     "all_cells": {
+      "mean": 0.7239583333333334,
+      "std": 0.019150808657135674,
+      "per_seed": [
+       0.7104166666666667,
+       0.7375
+      ]
+     }
+    },
+    {
+     "budget": 20,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.6986111111111111,
+      "std": 0.09231671865491035,
+      "per_seed": [
+       0.6333333333333333,
+       0.7638888888888888
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9291666666666667,
+      "std": 0.07660323462854261,
+      "per_seed": [
+       0.875,
+       0.9833333333333333
+      ]
+     },
+     "all_cells": {
+      "mean": 0.75625,
+      "std": 0.08838834764831845,
+      "per_seed": [
+       0.69375,
+       0.81875
+      ]
+     }
+    },
+    {
+     "budget": 30,
+     "n_seeds": 2,
+     "gap": {
+      "mean": 0.8638888888888889,
+      "std": 0.02357022603955158,
+      "per_seed": [
+       0.8472222222222222,
+       0.8805555555555555
+      ]
+     },
+     "covered_column": {
+      "mean": 0.9041666666666667,
+      "std": 0.053033008588991036,
+      "per_seed": [
+       0.8666666666666667,
+       0.9416666666666667
+      ]
+     },
+     "all_cells": {
+      "mean": 0.8739583333333334,
+      "std": 0.0309359216769115,
+      "per_seed": [
+       0.8520833333333333,
+       0.8958333333333334
+      ]
+     }
+    }
+   ]
+  },
+  "targeted_minus_random": [
+   {
+    "budget": 0,
+    "gap_targeted_minus_random": 0.0,
+    "covered_targeted_minus_random": 0.0
+   },
+   {
+    "budget": 10,
+    "gap_targeted_minus_random": 0.09027777777777779,
+    "covered_targeted_minus_random": 0.06666666666666665
+   },
+   {
+    "budget": 20,
+    "gap_targeted_minus_random": 0.1694444444444445,
+    "covered_targeted_minus_random": 0.004166666666666652
+   },
+   {
+    "budget": 30,
+    "gap_targeted_minus_random": 0.040277777777777746,
+    "covered_targeted_minus_random": 0.025000000000000022
+   }
+  ],
+  "fraction_of_picks_in_gap": {
+   "10": {
+    "targeted": 1.0,
+    "random_s0": 0.5,
+    "random_s1": 0.5
+   },
+   "20": {
+    "targeted": 0.95,
+    "random_s0": 0.5,
+    "random_s1": 0.5
+   },
+   "30": {
+    "targeted": 0.9333333333333333,
+    "random_s0": 0.5,
+    "random_s1": 0.5
+   }
+  }
+ },
+ "per_item": [
+  {
+   "run": "d1r_can_base_seed0",
+   "strategy": "targeted",
+   "budget": 0,
+   "seed": 0,
+   "gap": 0.38055555555555554,
+   "covered_column": 0.95,
+   "all_cells": 0.5229166666666667
+  },
+  {
+   "run": "d1r_can_base_seed0",
+   "strategy": "random",
+   "budget": 0,
+   "seed": 0,
+   "gap": 0.38055555555555554,
+   "covered_column": 0.95,
+   "all_cells": 0.5229166666666667
+  },
+  {
+   "run": "d1r_can_base_seed1",
+   "strategy": "targeted",
+   "budget": 0,
+   "seed": 1,
+   "gap": 0.55,
+   "covered_column": 0.8916666666666667,
+   "all_cells": 0.6354166666666666
+  },
+  {
+   "run": "d1r_can_base_seed1",
+   "strategy": "random",
+   "budget": 0,
+   "seed": 1,
+   "gap": 0.55,
+   "covered_column": 0.8916666666666667,
+   "all_cells": 0.6354166666666666
+  },
+  {
+   "run": "d1r_can_random_random_s0_seed0",
+   "strategy": "random",
+   "budget": 30,
+   "seed": 0,
+   "gap": 0.8472222222222222,
+   "covered_column": 0.8666666666666667,
+   "all_cells": 0.8520833333333333
+  },
+  {
+   "run": "d1r_can_random_random_s1_seed1",
+   "strategy": "random",
+   "budget": 30,
+   "seed": 1,
+   "gap": 0.8805555555555555,
+   "covered_column": 0.9416666666666667,
+   "all_cells": 0.8958333333333334
+  },
+  {
+   "run": "d1r_can_targeted_seed0",
+   "strategy": "targeted",
+   "budget": 30,
+   "seed": 0,
+   "gap": 0.9,
+   "covered_column": 0.9166666666666666,
+   "all_cells": 0.9041666666666667
+  },
+  {
+   "run": "d1r_can_targeted_seed1",
+   "strategy": "targeted",
+   "budget": 30,
+   "seed": 1,
+   "gap": 0.9083333333333333,
+   "covered_column": 0.9416666666666667,
+   "all_cells": 0.9166666666666666
+  },
+  {
+   "run": "d1r_can_random_s0_b10_seed0",
+   "strategy": "random",
+   "budget": 10,
+   "seed": 0,
+   "gap": 0.6666666666666666,
+   "covered_column": 0.8416666666666667,
+   "all_cells": 0.7104166666666667
+  },
+  {
+   "run": "d1r_can_random_s0_b20_seed0",
+   "strategy": "random",
+   "budget": 20,
+   "seed": 0,
+   "gap": 0.6333333333333333,
+   "covered_column": 0.875,
+   "all_cells": 0.69375
+  },
+  {
+   "run": "d1r_can_random_s1_b10_seed1",
+   "strategy": "random",
+   "budget": 10,
+   "seed": 1,
+   "gap": 0.7027777777777777,
+   "covered_column": 0.8416666666666667,
+   "all_cells": 0.7375
+  },
+  {
+   "run": "d1r_can_random_s1_b20_seed1",
+   "strategy": "random",
+   "budget": 20,
+   "seed": 1,
+   "gap": 0.7638888888888888,
+   "covered_column": 0.9833333333333333,
+   "all_cells": 0.81875
+  },
+  {
+   "run": "d1r_can_targeted_b10_seed0",
+   "strategy": "targeted",
+   "budget": 10,
+   "seed": 0,
+   "gap": 0.8138888888888889,
+   "covered_column": 0.8666666666666667,
+   "all_cells": 0.8270833333333333
+  },
+  {
+   "run": "d1r_can_targeted_b10_seed1",
+   "strategy": "targeted",
+   "budget": 10,
+   "seed": 1,
+   "gap": 0.7361111111111112,
+   "covered_column": 0.95,
+   "all_cells": 0.7895833333333333
+  },
+  {
+   "run": "d1r_can_targeted_b20_seed0",
+   "strategy": "targeted",
+   "budget": 20,
+   "seed": 0,
+   "gap": 0.8861111111111111,
+   "covered_column": 0.925,
+   "all_cells": 0.8958333333333334
+  },
+  {
+   "run": "d1r_can_targeted_b20_seed1",
+   "strategy": "targeted",
+   "budget": 20,
+   "seed": 1,
+   "gap": 0.85,
+   "covered_column": 0.9416666666666667,
+   "all_cells": 0.8729166666666667
+  }
+ ],
+ "notes": ""
+}

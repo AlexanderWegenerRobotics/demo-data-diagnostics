@@ -1,0 +1,19 @@
+[project]
+name = "demo-data-diagnostics"
+version = "0.1.0"
+description = "Offline quality and coverage diagnostics for teleoperated demonstration data"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "h5py",
+    "pyyaml",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["diagnostics", "envs"]

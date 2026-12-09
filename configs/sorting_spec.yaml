@@ -1,0 +1,48 @@
+task: sorting
+source: teleop-simulator/config/tasks/sorting.yaml
+spawn:
+  x_range:
+  - 0.45
+  - 0.78
+  y_range:
+  - -0.3
+  - 0.3
+  yaw_range:
+  - 0.0
+  - 6.2832
+  scale_range:
+  - 0.9
+  - 1.1
+  z: 0.725
+  exclusions:
+  - name: bin_1
+    center:
+    - 0.86
+    - 0.1
+    radius: 0.2
+  - name: bin_2
+    center:
+    - 0.86
+    - -0.1
+    radius: 0.2
+diagnostics:
+  yaw_symmetry: 4
+perturbations: []
+phases:
+  source: teleop-policy/scripts/eval_by_phase.py
+  table_z_max: 0.75
+  table_x_max: 0.8
+  gripper_open_cmd: 0.04
+  act_dims_per_arm: 10
+  gripper_cmd_index: 9
+  buckets:
+  - {name: "<5 cm", lo: 0.0, hi: 0.05}
+  - {name: "5-15 cm", lo: 0.05, hi: 0.15}
+  - {name: ">15 cm", lo: 0.15, hi: .inf}
+  closed_label: closed
+  none_label: no parcel
+task_progress:
+  bins: [bin_1, bin_2]
+  bin_radius: 0.1
+  end_offset_s: 0.5
+  color_bin_attr: color_bin_mapping

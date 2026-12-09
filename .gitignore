@@ -1,0 +1,79 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+pip-wheel-metadata/
+
+# environments
+.venv/
+venv/
+env/
+.conda/
+conda-meta/
+.python-version
+
+# notebooks
+.ipynb_checkpoints/
+
+# tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+
+# ML artifacts
+checkpoints/
+ckpt/
+outputs/
+runs/
+wandb/
+lightning_logs/
+tensorboard/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# data
+data/
+datasets/
+*.hdf5
+*.h5
+*.npz
+*.npy
+*.parquet
+*.arrow
+*.mp4
+*.h264
+
+# results: keep plots + json, drop raw rollouts
+results/raw/
+results/**/*.hdf5
+
+# os
+.DS_Store
+Thumbs.db
+
+# secrets / local config
+.env
+*.local.yaml
+
+# local notes
+planning/
+
+# latex build
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.synctex.gz
